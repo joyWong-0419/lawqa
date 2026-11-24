@@ -1,0 +1,361 @@
+{
+  "schema_version": "1.0",
+  "law_id": "civil-code-contract-general-interpretation-2023",
+  "target_law_id": "civil-code-cn",
+  "ref_type": "topic_interp",
+  "mappings": [
+    {
+      "article_no": "2",
+      "to_articles": [
+        "10",
+        "510"
+      ],
+      "ref_text": "[实质解释:交易习惯认定]",
+      "rule_layer": "cross_book_concept",
+      "reason": "界定民法典所称交易习惯，对应总则第10条习惯法源及合同编第510条交易习惯补充规则"
+    },
+    {
+      "article_no": "4",
+      "to_articles": [
+        "473",
+        "483",
+        "490"
+      ],
+      "ref_text": "[实质解释:招投标合同成立]",
+      "rule_layer": "chapter_concept",
+      "reason": "规定招标方式订立合同自中标通知书到达时成立及拒签书面合同责任"
+    },
+    {
+      "article_no": "5",
+      "to_articles": [
+        "149",
+        "150",
+        "157",
+        "500"
+      ],
+      "ref_text": "[实质解释:第三人欺诈胁迫责任]",
+      "rule_layer": "cross_book_concept",
+      "reason": "规定第三人实施欺诈、胁迫订立合同的赔偿责任，对应总则第149、150、157条及缔约过失第500条"
+    },
+    {
+      "article_no": "6",
+      "to_articles": [
+        "495"
+      ],
+      "ref_text": "[实质解释:预约合同认定]",
+      "rule_layer": "chapter_concept",
+      "reason": "界定认购书、订购书、预订书等预约合同成立要件，直接对应民法典第495条"
+    },
+    {
+      "article_no": "7",
+      "to_articles": [
+        "495"
+      ],
+      "ref_text": "[实质解释:违反预约合同认定]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "规定预约合同生效后拒绝订立本约或违背诚信磋商的违约认定，直接对应民法典第495条"
+    },
+    {
+      "article_no": "8",
+      "to_articles": [
+        "495",
+        "584"
+      ],
+      "ref_text": "[实质解释:违反预约合同赔偿]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "规定违反预约合同的损失赔偿计算标准，对应民法典第495条第2款及第584条"
+    },
+    {
+      "article_no": "13",
+      "to_articles": [
+        "153",
+        "155",
+        "502"
+      ],
+      "ref_text": "[实质解释:备案审批与无效认定]",
+      "rule_layer": "cross_book_concept",
+      "reason": "明确备案、审批或变更登记不妨碍合同无效或可撤销的认定"
+    },
+    {
+      "article_no": "15",
+      "to_articles": [
+        "142",
+        "466"
+      ],
+      "ref_text": "[实质解释:合同名实不符定性]",
+      "rule_layer": "cross_book_concept",
+      "reason": "明确按实际权利义务内容而非合同名称认定法律关系，对应意思表示与合同解释规则"
+    },
+    {
+      "article_no": "18",
+      "to_articles": [
+        "153",
+        "171",
+        "504"
+      ],
+      "ref_text": "[实质解释:限制民事权利规定效力]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "衔接第16、17条区分强制性规定与无权处分、无权代理、越权代表规则"
+    },
+    {
+      "article_no": "23",
+      "to_articles": [
+        "154",
+        "164",
+        "171",
+        "504"
+      ],
+      "ref_text": "[实质解释:代表人或代理人恶意串通]",
+      "rule_layer": "cross_book_concept",
+      "reason": "规定法定代表人、负责人或代理人与相对人恶意串通订立合同的无效及连带赔偿责任"
+    },
+    {
+      "article_no": "24",
+      "to_articles": [
+        "157"
+      ],
+      "ref_text": "[实质解释:合同无效返还财产执行]",
+      "rule_layer": "cross_book_concept",
+      "reason": "细化民法典第157条合同不成立、无效、被撤销后的财产返还与相互返还履行顺序"
+    },
+    {
+      "article_no": "25",
+      "to_articles": [
+        "157"
+      ],
+      "ref_text": "[实质解释:合同无效资金占用费与折价补偿]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "细化民法典第157条合同无效、被撤销后返还价款的资金占用费计算标准与折价补偿规则"
+    },
+    {
+      "article_no": "26",
+      "to_articles": [
+        "509",
+        "563",
+        "577"
+      ],
+      "ref_text": "[实质解释:违反非主要债务救济]",
+      "rule_layer": "chapter_concept",
+      "reason": "规定未履行开具发票、提供证明文件等从给付义务的继续履行、赔偿与解除限制"
+    },
+    {
+      "article_no": "27",
+      "to_articles": [
+        "465",
+        "502",
+        "557"
+      ],
+      "ref_text": "[实质解释:期满后以物抵债协议]",
+      "rule_layer": "chapter_concept",
+      "reason": "规定债务履行期限届满后达成的以物抵债协议的生效与新债清偿规则"
+    },
+    {
+      "article_no": "36",
+      "to_articles": [
+        "535"
+      ],
+      "ref_text": "[实质解释:代位权诉讼与仲裁协议]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "紧承第33-35条，规定代位权诉讼中次债务关系存在仲裁协议时的管辖与中止处理"
+    },
+    {
+      "article_no": "37",
+      "to_articles": [
+        "535",
+        "537"
+      ],
+      "ref_text": "[实质解释:代位权诉讼当事人地位与按比例受偿]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "规定代位权诉讼追加债务人为第三人及多个债权人按比例履行规则"
+    },
+    {
+      "article_no": "38",
+      "to_articles": [
+        "535"
+      ],
+      "ref_text": "[实质解释:起诉债务人与代位权诉讼衔接]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "规定债权人同时起诉债务人与提起代位权诉讼的合并审理与管辖规则"
+    },
+    {
+      "article_no": "39",
+      "to_articles": [
+        "535"
+      ],
+      "ref_text": "[实质解释:代位权诉讼与债务人起诉次债务人衔接]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "规定债务人就超出代位请求数额部分起诉次债务人的合并审理规则"
+    },
+    {
+      "article_no": "40",
+      "to_articles": [
+        "535",
+        "537"
+      ],
+      "ref_text": "[实质解释:代位权不成立与次债务人抗辩]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "规定代位权诉讼驳回及相对人抗辩成立时的裁判处理"
+    },
+    {
+      "article_no": "41",
+      "to_articles": [
+        "535",
+        "537"
+      ],
+      "ref_text": "[实质解释:代位权诉讼后债务人处分次债权限制]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "规定代位权诉讼提起后债务人无故减免次债务或延长期限的抗辩无效"
+    },
+    {
+      "article_no": "46",
+      "to_articles": [
+        "538",
+        "539",
+        "542"
+      ],
+      "ref_text": "[实质解释:债权人撤销权法律后果]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "紧承第42-45条，细化民法典第542条债务人影响债权实现的行为被撤销后的返还与执行衔接"
+    },
+    {
+      "article_no": "47",
+      "to_articles": [
+        "548",
+        "553"
+      ],
+      "ref_text": "[实质解释:债权转让与债务转移抗辩]",
+      "rule_layer": "chapter_concept",
+      "reason": "第1款对应第548条债务人对受让人的抗辩，第2款对应第553条新债务人主张原债务人的抗辩"
+    },
+    {
+      "article_no": "48",
+      "to_articles": [
+        "546"
+      ],
+      "ref_text": "[实质解释:债权转让通知与清偿效力]",
+      "rule_layer": "chapter_concept",
+      "reason": "细化民法典第546条债权转让通知前后的债务清偿效力"
+    },
+    {
+      "article_no": "49",
+      "to_articles": [
+        "546"
+      ],
+      "ref_text": "[实质解释:表见让与及转让通知撤回限制]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "细化民法典第546条债权转让通知后让与人以转让无效为由请求向其履行的限制"
+    },
+    {
+      "article_no": "50",
+      "to_articles": [
+        "545",
+        "546"
+      ],
+      "ref_text": "[实质解释:债权多重转让履行顺序]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "规定同一债权多重转让时债务人向最先通知受让人履行的规则"
+    },
+    {
+      "article_no": "51",
+      "to_articles": [
+        "552",
+        "985"
+      ],
+      "ref_text": "[实质解释:债务加入人追偿权]",
+      "rule_layer": "chapter_concept",
+      "reason": "细化民法典第552条第三人加入债务履行后的追偿权及不当得利衔接"
+    },
+    {
+      "article_no": "53",
+      "to_articles": [
+        "565"
+      ],
+      "ref_text": "[实质解释:通知解除合同异议审查]",
+      "rule_layer": "chapter_concept",
+      "reason": "直接解释民法典第565条第1款通知解除合同时法院对是否享有解除权的实质审查"
+    },
+    {
+      "article_no": "54",
+      "to_articles": [
+        "565"
+      ],
+      "ref_text": "[实质解释:直接起诉解除合同撤诉后再诉]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "直接解释民法典第565条第2款以提起诉讼方式主张解除合同在撤诉后再起诉的解除时间"
+    },
+    {
+      "article_no": "57",
+      "to_articles": [
+        "568"
+      ],
+      "ref_text": "[实质解释:故意侵权债务不得抵销]",
+      "rule_layer": "chapter_concept",
+      "reason": "细化民法典第568条第1款按照债务性质不得抵销的情形（人身损害及故意/重大过失财产侵权）"
+    },
+    {
+      "article_no": "58",
+      "to_articles": [
+        "188",
+        "568"
+      ],
+      "ref_text": "[实质解释:诉讼时效届满债权抵销]",
+      "rule_layer": "chapter_concept",
+      "reason": "规定诉讼时效期间届满的债权主张法定抵销时的时效抗辩规则"
+    },
+    {
+      "article_no": "61",
+      "to_articles": [
+        "584"
+      ],
+      "ref_text": "[实质解释:定期合同解除可得利益计算]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "紧承第60条并被第62条引用，细化民法典第584条在持续履行的定期合同中的可得利益认定（替代交易期）"
+    },
+    {
+      "article_no": "62",
+      "to_articles": [
+        "584"
+      ],
+      "ref_text": "[实质解释:可得利益综合酌定规则]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "作为第60、61条兜底，细化民法典第584条难以按生产/经营/转售利润或替代交易确定时的可得利益酌定"
+    },
+    {
+      "article_no": "64",
+      "to_articles": [
+        "585"
+      ],
+      "ref_text": "[实质解释:违约金调整主张方式与举证责任]",
+      "rule_layer": "chapter_concept",
+      "reason": "直接解释民法典第585条第2款违约金过高的反诉/抗辩方式、举证责任分配及预先放弃调整条款无效"
+    },
+    {
+      "article_no": "65",
+      "to_articles": [
+        "585"
+      ],
+      "ref_text": "[实质解释:违约金过高判断规则]",
+      "rule_layer": "chapter_concept",
+      "reason": "补充映射：正文显式引用第584条作为损失基础；本条的核心规范对象是第585条第2款违约金调减的判断因素。最高法解释原文未规定“超过30%”的数值标准。"
+    },
+    {
+      "article_no": "66",
+      "to_articles": [
+        "585"
+      ],
+      "ref_text": "[实质解释:违约金调整法院释明规则]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "紧承第64、65条，细化民法典第585条第2款违约金调减在一审、二审中的释明程序"
+    },
+    {
+      "article_no": "68",
+      "to_articles": [
+        "587",
+        "592"
+      ],
+      "ref_text": "[实质解释:双方违约与不完全履行定金罚则]",
+      "rule_layer": "neighbor_inheritance",
+      "reason": "紧承第67条，细化民法典第587条定金罚则在双方违约、轻微违约及部分履行时的适用规则"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "description": "针对原官方发布文本未分章节的三部司法解释，按条文连续顺序补充规范化的主题章节路径（chapter_path_json），用于统一检索索引上下文增强。",
+  "laws": {
+    "construction-contract-interpretation-2020-1": {
+      "short_title": "建设工程施工合同司法解释（一）",
+      "sections": [
+        { "from": 1, "to": 7, "chapter_path": ["一、合同效力与无效后果"] },
+        { "from": 8, "to": 11, "chapter_path": ["二、工期认定与顺延"] },
+        { "from": 12, "to": 18, "chapter_path": ["三、工程质量与保修责任"] },
+        { "from": 19, "to": 27, "chapter_path": ["四、工程价款结算与利息"] },
+        { "from": 28, "to": 34, "chapter_path": ["五、建设工程鉴定程序"] },
+        { "from": 35, "to": 42, "chapter_path": ["六、建设工程价款优先受偿权"] },
+        { "from": 43, "to": 44, "chapter_path": ["七、实际施工人权利保护"] },
+        { "from": 45, "to": 45, "chapter_path": ["八、附则"] }
+      ]
+    },
+    "construction-contract-interpretation-2026-2": {
+      "short_title": "建设工程施工合同司法解释（二）",
+      "sections": [
+        { "from": 1, "to": 2, "chapter_path": ["一、招标投标与合同效力"] },
+        { "from": 3, "to": 8, "chapter_path": ["二、资质借用、转包分包与权益保护"] },
+        { "from": 9, "to": 16, "chapter_path": ["三、工程价款结算、合同解除与质量修复"] },
+        { "from": 17, "to": 21, "chapter_path": ["四、建设工程价款优先受偿权"] },
+        { "from": 22, "to": 22, "chapter_path": ["五、司法建议与违法移送"] },
+        { "from": 23, "to": 23, "chapter_path": ["六、附则"] }
+      ]
+    },
+    "housing-rental-contract-interpretation-2020": {
+      "short_title": "城镇房屋租赁合同司法解释",
+      "sections": [
+        { "from": 1, "to": 1, "chapter_path": ["一、适用范围"] },
+        { "from": 2, "to": 4, "chapter_path": ["二、合同效力与无效处理"] },
+        { "from": 5, "to": 6, "chapter_path": ["三、合同履行与解除"] },
+        { "from": 7, "to": 12, "chapter_path": ["四、装饰装修与扩建处理"] },
+        { "from": 13, "to": 13, "chapter_path": ["五、转租与次承租人责任"] },
+        { "from": 14, "to": 15, "chapter_path": ["六、所有权变动与优先购买权"] },
+        { "from": 16, "to": 16, "chapter_path": ["七、附则"] }
+      ]
+    }
+  }
+}

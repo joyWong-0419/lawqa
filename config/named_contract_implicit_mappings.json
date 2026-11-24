@@ -1,0 +1,909 @@
+{
+  "schema_version": "1.0",
+  "target_law_id": "civil-code-cn",
+  "ref_type": "topic_interp",
+  "batches": [
+    {
+      "law_id": "sale-contract-interpretation-2020",
+      "excluded_articles": [
+        "33"
+      ],
+      "mappings": [
+        {
+          "article_no": "1",
+          "to_articles": [
+            "469",
+            "490",
+            "595"
+          ],
+          "ref_text": "[实质解释:无书面买卖合同成立认定]"
+        },
+        {
+          "article_no": "5",
+          "to_articles": [
+            "598",
+            "626"
+          ],
+          "ref_text": "[实质解释:发票作为交付与付款凭证认定]"
+        },
+        {
+          "article_no": "6",
+          "to_articles": [
+            "224",
+            "598"
+          ],
+          "ref_text": "[实质解释:普通动产多重买卖履行顺序]"
+        },
+        {
+          "article_no": "7",
+          "to_articles": [
+            "225",
+            "598"
+          ],
+          "ref_text": "[实质解释:特殊动产多重买卖履行顺序]"
+        },
+        {
+          "article_no": "9",
+          "to_articles": [
+            "607"
+          ],
+          "ref_text": "[实质解释:指定地点交承运人风险负担]"
+        },
+        {
+          "article_no": "10",
+          "to_articles": [
+            "606"
+          ],
+          "ref_text": "[实质解释:在途标的物已知毁损未告知风险]"
+        },
+        {
+          "article_no": "11",
+          "to_articles": [
+            "604",
+            "607"
+          ],
+          "ref_text": "[实质解释:种类物未特定化风险负担]"
+        },
+        {
+          "article_no": "13",
+          "to_articles": [
+            "621"
+          ],
+          "ref_text": "[实质解释:付款或使用不视为放弃质量异议]"
+        },
+        {
+          "article_no": "15",
+          "to_articles": [
+            "525",
+            "617"
+          ],
+          "ref_text": "[实质解释:质量保证金拒付抗辩]"
+        },
+        {
+          "article_no": "16",
+          "to_articles": [
+            "582",
+            "617"
+          ],
+          "ref_text": "[实质解释:买受人自行或委托修理费用负担]"
+        },
+        {
+          "article_no": "18",
+          "to_articles": [
+            "585",
+            "628"
+          ],
+          "ref_text": "[实质解释:变更付款期限与逾期违约金起算]"
+        },
+        {
+          "article_no": "21",
+          "to_articles": [
+            "585"
+          ],
+          "ref_text": "[实质解释:免责抗辩下违约金调整释明]"
+        },
+        {
+          "article_no": "23",
+          "to_articles": [
+            "584"
+          ],
+          "ref_text": "[实质解释:买卖合同违约损益相抵]"
+        },
+        {
+          "article_no": "24",
+          "to_articles": [
+            "615",
+            "617",
+            "618"
+          ],
+          "ref_text": "[实质解释:明知质量瑕疵缔约免责与例外]"
+        },
+        {
+          "article_no": "28",
+          "to_articles": [
+            "585",
+            "634"
+          ],
+          "ref_text": "[实质解释:分期付款解除合同扣留价金上限]"
+        },
+        {
+          "article_no": "29",
+          "to_articles": [
+            "635",
+            "636"
+          ],
+          "ref_text": "[实质解释:凭样品买卖样品与文字说明不一致]"
+        },
+        {
+          "article_no": "30",
+          "to_articles": [
+            "637",
+            "638"
+          ],
+          "ref_text": "[实质解释:不属于试用买卖的情形界定]"
+        },
+        {
+          "article_no": "31",
+          "to_articles": [
+            "525",
+            "582",
+            "617"
+          ],
+          "ref_text": "[实质解释:买受人以出卖人违约在先抗辩拒付]"
+        }
+      ]
+    },
+    {
+      "law_id": "housing-rental-contract-interpretation-2020",
+      "excluded_articles": [
+        "1",
+        "16"
+      ],
+      "mappings": [
+        {
+          "article_no": "2",
+          "to_articles": [
+            "153",
+            "703"
+          ],
+          "ref_text": "[实质解释:无规划许可房屋租赁无效与补正]"
+        },
+        {
+          "article_no": "3",
+          "to_articles": [
+            "153",
+            "705"
+          ],
+          "ref_text": "[实质解释:违法及超期临时建筑租赁无效]"
+        },
+        {
+          "article_no": "5",
+          "to_articles": [
+            "706",
+            "708"
+          ],
+          "ref_text": "[实质解释:一房数租履行顺序]"
+        },
+        {
+          "article_no": "7",
+          "to_articles": [
+            "157",
+            "715"
+          ],
+          "ref_text": "[实质解释:租赁合同无效装饰装修物处理]"
+        },
+        {
+          "article_no": "8",
+          "to_articles": [
+            "715",
+            "733"
+          ],
+          "ref_text": "[实质解释:期满或解除未附合装修物拆除]"
+        },
+        {
+          "article_no": "9",
+          "to_articles": [
+            "566",
+            "715"
+          ],
+          "ref_text": "[实质解释:合同解除已附合装修物残值赔偿]"
+        },
+        {
+          "article_no": "10",
+          "to_articles": [
+            "715",
+            "733"
+          ],
+          "ref_text": "[实质解释:租赁期满附合装修物不予补偿]"
+        },
+        {
+          "article_no": "11",
+          "to_articles": [
+            "715"
+          ],
+          "ref_text": "[实质解释:未经同意装修或扩建责任]"
+        },
+        {
+          "article_no": "12",
+          "to_articles": [
+            "715"
+          ],
+          "ref_text": "[实质解释:经同意扩建费用负担]"
+        },
+        {
+          "article_no": "13",
+          "to_articles": [
+            "716",
+            "733"
+          ],
+          "ref_text": "[实质解释:次承租人逾期腾房占有使用费]"
+        },
+        {
+          "article_no": "14",
+          "to_articles": [
+            "405",
+            "725"
+          ],
+          "ref_text": "[实质解释:买卖不破租赁及其例外情形]"
+        },
+        {
+          "article_no": "15",
+          "to_articles": [
+            "726"
+          ],
+          "ref_text": "[实质解释:抵押房屋折价变卖承租人优先购买权]"
+        }
+      ]
+    },
+    {
+      "law_id": "financial-leasing-contract-interpretation-2020",
+      "excluded_articles": [
+        "13",
+        "15"
+      ],
+      "mappings": [
+        {
+          "article_no": "2",
+          "to_articles": [
+            "735"
+          ],
+          "ref_text": "[实质解释:售后回租构成融资租赁认定]"
+        },
+        {
+          "article_no": "3",
+          "to_articles": [
+            "739",
+            "740"
+          ],
+          "ref_text": "[实质解释:承租人无故拒收租赁物赔偿责任]"
+        },
+        {
+          "article_no": "4",
+          "to_articles": [
+            "545",
+            "735"
+          ],
+          "ref_text": "[实质解释:出租人转让合同权利不得主张解除]"
+        },
+        {
+          "article_no": "5",
+          "to_articles": [
+            "752",
+            "753"
+          ],
+          "ref_text": "[实质解释:出租人请求解除融资租赁合同情形]"
+        },
+        {
+          "article_no": "6",
+          "to_articles": [
+            "748",
+            "754"
+          ],
+          "ref_text": "[实质解释:因出租人原因无法使用租赁物解除]"
+        },
+        {
+          "article_no": "7",
+          "to_articles": [
+            "752",
+            "758"
+          ],
+          "ref_text": "[实质解释:解除融资租赁合同归属与赔偿释明]"
+        },
+        {
+          "article_no": "9",
+          "to_articles": [
+            "585",
+            "752"
+          ],
+          "ref_text": "[实质解释:承租人逾期付租利息与违约金]"
+        },
+        {
+          "article_no": "11",
+          "to_articles": [
+            "752",
+            "758"
+          ],
+          "ref_text": "[实质解释:解除合同收回租赁物损失差额计算]"
+        },
+        {
+          "article_no": "12",
+          "to_articles": [
+            "758"
+          ],
+          "ref_text": "[实质解释:收回租赁物价值确定标准]"
+        },
+        {
+          "article_no": "14",
+          "to_articles": [
+            "188",
+            "752"
+          ],
+          "ref_text": "[实质解释:融资租赁欠付租金诉讼时效起算]"
+        }
+      ]
+    },
+    {
+      "law_id": "construction-contract-interpretation-2020-1",
+      "excluded_articles": [
+        "15",
+        "16",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "45"
+      ],
+      "mappings": [
+        {
+          "article_no": "2",
+          "to_articles": [
+            "790",
+            "795"
+          ],
+          "ref_text": "[实质解释:中标合同实质性内容优先]"
+        },
+        {
+          "article_no": "3",
+          "to_articles": [
+            "153",
+            "793"
+          ],
+          "ref_text": "[实质解释:未取得规划许可施工合同无效与补正]"
+        },
+        {
+          "article_no": "4",
+          "to_articles": [
+            "791",
+            "793"
+          ],
+          "ref_text": "[实质解释:竣工前取得相应资质不认定无效]"
+        },
+        {
+          "article_no": "5",
+          "to_articles": [
+            "791"
+          ],
+          "ref_text": "[实质解释:法定资质劳务分包合同有效]"
+        },
+        {
+          "article_no": "6",
+          "to_articles": [
+            "157",
+            "793"
+          ],
+          "ref_text": "[实质解释:施工合同无效过错损失赔偿举证与参照]"
+        },
+        {
+          "article_no": "7",
+          "to_articles": [
+            "791",
+            "801"
+          ],
+          "ref_text": "[实质解释:出借资质质量不合格连带赔偿]"
+        },
+        {
+          "article_no": "8",
+          "to_articles": [
+            "795"
+          ],
+          "ref_text": "[实质解释:建设工程开工日期认定]"
+        },
+        {
+          "article_no": "9",
+          "to_articles": [
+            "799"
+          ],
+          "ref_text": "[实质解释:建设工程实际竣工日期认定]"
+        },
+        {
+          "article_no": "10",
+          "to_articles": [
+            "798",
+            "803"
+          ],
+          "ref_text": "[实质解释:工期顺延申请与签证认定]"
+        },
+        {
+          "article_no": "11",
+          "to_articles": [
+            "799",
+            "803"
+          ],
+          "ref_text": "[实质解释:质量鉴定合格期间顺延工期]"
+        },
+        {
+          "article_no": "12",
+          "to_articles": [
+            "801"
+          ],
+          "ref_text": "[实质解释:承包人拒不修复发包人请求减价]"
+        },
+        {
+          "article_no": "13",
+          "to_articles": [
+            "803",
+            "806"
+          ],
+          "ref_text": "[实质解释:发包人设计或甲供材缺陷过错责任]"
+        },
+        {
+          "article_no": "14",
+          "to_articles": [
+            "799",
+            "802"
+          ],
+          "ref_text": "[实质解释:未经竣工验收擅自使用质量责任与保修]"
+        },
+        {
+          "article_no": "17",
+          "to_articles": [
+            "799"
+          ],
+          "ref_text": "[实质解释:工程质量保证金返还期限与起算]"
+        },
+        {
+          "article_no": "18",
+          "to_articles": [
+            "801",
+            "802"
+          ],
+          "ref_text": "[实质解释:保修人未及时保修损害赔偿责任]"
+        },
+        {
+          "article_no": "20",
+          "to_articles": [
+            "795",
+            "799"
+          ],
+          "ref_text": "[实质解释:工程量争议签证与其他证据确认]"
+        },
+        {
+          "article_no": "21",
+          "to_articles": [
+            "799"
+          ],
+          "ref_text": "[实质解释:逾期不答复视为认可竣工结算文件]"
+        },
+        {
+          "article_no": "22",
+          "to_articles": [
+            "790",
+            "795"
+          ],
+          "ref_text": "[实质解释:合同与招投标文件不一致结算依据]"
+        },
+        {
+          "article_no": "23",
+          "to_articles": [
+            "790",
+            "795"
+          ],
+          "ref_text": "[实质解释:非必须招标工程背离中标合同结算]"
+        },
+        {
+          "article_no": "24",
+          "to_articles": [
+            "793"
+          ],
+          "ref_text": "[实质解释:数份无效施工合同参照实际履行折价补偿]"
+        },
+        {
+          "article_no": "25",
+          "to_articles": [
+            "795",
+            "799"
+          ],
+          "ref_text": "[实质解释:工程垫资及垫资利息认定]"
+        },
+        {
+          "article_no": "26",
+          "to_articles": [
+            "799"
+          ],
+          "ref_text": "[实质解释:欠付工程价款利息计付标准]"
+        },
+        {
+          "article_no": "27",
+          "to_articles": [
+            "799"
+          ],
+          "ref_text": "[实质解释:欠付工程价款应付款时间与利息起算]"
+        },
+        {
+          "article_no": "37",
+          "to_articles": [
+            "807"
+          ],
+          "ref_text": "[实质解释:装饰装修工程承包人优先受偿权]"
+        },
+        {
+          "article_no": "38",
+          "to_articles": [
+            "807"
+          ],
+          "ref_text": "[实质解释:建设工程质量合格享有优先受偿权]"
+        },
+        {
+          "article_no": "39",
+          "to_articles": [
+            "807"
+          ],
+          "ref_text": "[实质解释:未竣工工程质量合格优先受偿权]"
+        },
+        {
+          "article_no": "40",
+          "to_articles": [
+            "807"
+          ],
+          "ref_text": "[实质解释:优先受偿权范围不含利息违约金]"
+        },
+        {
+          "article_no": "41",
+          "to_articles": [
+            "807"
+          ],
+          "ref_text": "[实质解释:优先受偿权十八个月行使期限]"
+        },
+        {
+          "article_no": "42",
+          "to_articles": [
+            "807"
+          ],
+          "ref_text": "[实质解释:放弃或限制优先受偿权损害工人利益无效]"
+        },
+        {
+          "article_no": "43",
+          "to_articles": [
+            "791",
+            "793"
+          ],
+          "ref_text": "[实质解释:实际施工人向发包人主张欠付工程款]"
+        }
+      ]
+    },
+    {
+      "law_id": "construction-contract-interpretation-2026-2",
+      "excluded_articles": [
+        "8",
+        "22",
+        "23"
+      ],
+      "mappings": [
+        {
+          "article_no": "1",
+          "to_articles": [
+            "153",
+            "790"
+          ],
+          "ref_text": "[实质解释:起诉时不再必须招标不认定合同无效]"
+        },
+        {
+          "article_no": "2",
+          "to_articles": [
+            "153",
+            "790"
+          ],
+          "ref_text": "[实质解释:中标前实质谈判或明招暗定合同无效]"
+        },
+        {
+          "article_no": "3",
+          "to_articles": [
+            "791",
+            "793"
+          ],
+          "ref_text": "[实质解释:出借资质协议无效及管理费不予支持]"
+        },
+        {
+          "article_no": "4",
+          "to_articles": [
+            "172",
+            "791",
+            "793"
+          ],
+          "ref_text": "[实质解释:善意发包人情形下借用资质人主张限制]"
+        },
+        {
+          "article_no": "10",
+          "to_articles": [
+            "566",
+            "806"
+          ],
+          "ref_text": "[实质解释:固定总价合同解除后已完工部分计价]"
+        },
+        {
+          "article_no": "12",
+          "to_articles": [
+            "793"
+          ],
+          "ref_text": "[实质解释:合同无效工程合格折价补偿协议有效]"
+        },
+        {
+          "article_no": "13",
+          "to_articles": [
+            "795",
+            "799"
+          ],
+          "ref_text": "[实质解释:以审计或财政评审为准的逾期与显失公平]"
+        },
+        {
+          "article_no": "14",
+          "to_articles": [
+            "566",
+            "799"
+          ],
+          "ref_text": "[实质解释:合同解除后质量保证金基数与返还起算]"
+        },
+        {
+          "article_no": "15",
+          "to_articles": [
+            "566",
+            "806"
+          ],
+          "ref_text": "[实质解释:合同解除后移交施工现场与资料义务]"
+        },
+        {
+          "article_no": "16",
+          "to_articles": [
+            "801"
+          ],
+          "ref_text": "[实质解释:未通知承包人修复直接主张修复费用限制]"
+        },
+        {
+          "article_no": "17",
+          "to_articles": [
+            "807"
+          ],
+          "ref_text": "[实质解释:优先受偿权数额范围明确及停窝工排除]"
+        },
+        {
+          "article_no": "19",
+          "to_articles": [
+            "547",
+            "807"
+          ],
+          "ref_text": "[实质解释:工程价款债权受让人优先受偿权认定]"
+        },
+        {
+          "article_no": "20",
+          "to_articles": [
+            "390",
+            "807"
+          ],
+          "ref_text": "[实质解释:工程毁损灭失或征收优先受偿权代位]"
+        },
+        {
+          "article_no": "21",
+          "to_articles": [
+            "807"
+          ],
+          "ref_text": "[实质解释:协商变更付款日期优先受偿权期限起算]"
+        }
+      ]
+    },
+    {
+      "law_id": "technology-contract-interpretation-2020",
+      "excluded_articles": [
+        "42",
+        "43",
+        "44",
+        "45",
+        "47"
+      ],
+      "mappings": [
+        {
+          "article_no": "1",
+          "to_articles": [
+            "843"
+          ],
+          "ref_text": "[实质解释:技术成果与技术秘密定义]"
+        },
+        {
+          "article_no": "5",
+          "to_articles": [
+            "847",
+            "848"
+          ],
+          "ref_text": "[实质解释:跨单位职务技术成果权益归属]"
+        },
+        {
+          "article_no": "7",
+          "to_articles": [
+            "843"
+          ],
+          "ref_text": "[实质解释:非法人科研组织订立技术合同责任]"
+        },
+        {
+          "article_no": "8",
+          "to_articles": [
+            "502",
+            "843"
+          ],
+          "ref_text": "[实质解释:未经行政审批不影响技术合同效力]"
+        },
+        {
+          "article_no": "11",
+          "to_articles": [
+            "157",
+            "850"
+          ],
+          "ref_text": "[实质解释:技术合同无效或撤销后履行部分参照补偿]"
+        },
+        {
+          "article_no": "13",
+          "to_articles": [
+            "850",
+            "868"
+          ],
+          "ref_text": "[实质解释:继续使用技术秘密使用费与停止使用]"
+        },
+        {
+          "article_no": "14",
+          "to_articles": [
+            "510",
+            "846"
+          ],
+          "ref_text": "[实质解释:技术合同价款报酬约定不明确定原则]"
+        },
+        {
+          "article_no": "16",
+          "to_articles": [
+            "843",
+            "862"
+          ],
+          "ref_text": "[实质解释:技术成果出资未约定权属归属规则]"
+        },
+        {
+          "article_no": "21",
+          "to_articles": [
+            "859",
+            "860",
+            "861"
+          ],
+          "ref_text": "[实质解释:开发当事人以普通许可方式自行实施]"
+        },
+        {
+          "article_no": "24",
+          "to_articles": [
+            "862",
+            "863"
+          ],
+          "ref_text": "[实质解释:专利权转让前让与人已实施的停止义务]"
+        },
+        {
+          "article_no": "25",
+          "to_articles": [
+            "863",
+            "864"
+          ],
+          "ref_text": "[实质解释:独占排他普通专利实施许可界定]"
+        },
+        {
+          "article_no": "26",
+          "to_articles": [
+            "865",
+            "866"
+          ],
+          "ref_text": "[实质解释:专利许可人维持专利有效及缴年费义务]"
+        },
+        {
+          "article_no": "27",
+          "to_articles": [
+            "864",
+            "866"
+          ],
+          "ref_text": "[实质解释:排他许可人以普通许可方式自行实施]"
+        },
+        {
+          "article_no": "29",
+          "to_articles": [
+            "862",
+            "865"
+          ],
+          "ref_text": "[实质解释:专利申请权许可不同阶段法律适用转换]"
+        },
+        {
+          "article_no": "31",
+          "to_articles": [
+            "879",
+            "880"
+          ],
+          "ref_text": "[实质解释:技术咨询未约定保密义务的引用发表]"
+        },
+        {
+          "article_no": "32",
+          "to_articles": [
+            "879",
+            "880",
+            "881"
+          ],
+          "ref_text": "[实质解释:技术咨询受托人通知资料缺陷与补正]"
+        },
+        {
+          "article_no": "34",
+          "to_articles": [
+            "862",
+            "878"
+          ],
+          "ref_text": "[实质解释:提供公有领域技术并指导按技术服务处理]"
+        },
+        {
+          "article_no": "35",
+          "to_articles": [
+            "882",
+            "883",
+            "884"
+          ],
+          "ref_text": "[实质解释:技术服务受托人通知工作条件不符义务]"
+        },
+        {
+          "article_no": "37",
+          "to_articles": [
+            "882",
+            "887"
+          ],
+          "ref_text": "[实质解释:技术培训工作条件提供与学员不符责任]"
+        },
+        {
+          "article_no": "39",
+          "to_articles": [
+            "887",
+            "961",
+            "963"
+          ],
+          "ref_text": "[实质解释:技术中介合同费用与报酬界定]"
+        },
+        {
+          "article_no": "40",
+          "to_articles": [
+            "887",
+            "962",
+            "964"
+          ],
+          "ref_text": "[实质解释:技术中介未促成成立费用与报酬规则]"
+        },
+        {
+          "article_no": "41",
+          "to_articles": [
+            "887",
+            "963"
+          ],
+          "ref_text": "[实质解释:主合同无效不影响无过错中介人费用报酬]"
+        },
+        {
+          "article_no": "46",
+          "to_articles": [
+            "851",
+            "876"
+          ],
+          "ref_text": "[实质解释:计算机软件开发合同参照适用技术合同]"
+        }
+      ]
+    }
+  ],
+  "review_notes": [
+    "建工解释（一）第26、27条不再关联民法典第807条。解释（一）第40条明确排除逾期工程价款利息、违约金和损害赔偿金的优先受偿。两条保留第799条关联。"
+  ]
+}

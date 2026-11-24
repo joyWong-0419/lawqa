@@ -1,0 +1,68 @@
+{
+  "description": "本批次：合同编通则解释及现有源文件中的有名合同类型司法解释。担保制度与预付式消费解释暂不纳入本批次。",
+  "sources": [
+    {
+      "source_file": "data/legal_sources/interpretations/合同编解释.md",
+      "law_id": "civil-code-contract-general-interpretation-2023",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》合同编通则若干问题的解释",
+      "short_title": "民法典合同编通则解释",
+      "enacting_body": "最高人民法院",
+      "enacted_on": "2023-05-23",
+      "base_effective_from": "2023-12-05"
+    },
+    {
+      "source_file": "data/legal_sources/interpretations/关于审理买卖合同纠纷案件适用法律问题的解释（2020）.md",
+      "law_id": "sale-contract-interpretation-2020",
+      "title": "最高人民法院关于审理买卖合同纠纷案件适用法律问题的解释",
+      "short_title": "买卖合同司法解释",
+      "enacting_body": "最高人民法院",
+      "enacted_on": null,
+      "base_effective_from": "2021-01-01"
+    },
+    {
+      "source_file": "data/legal_sources/interpretations/关于审理城镇房屋租赁合同纠纷案件具体应用法律若干问题的解释（2020）.md",
+      "law_id": "housing-rental-contract-interpretation-2020",
+      "title": "最高人民法院关于审理城镇房屋租赁合同纠纷案件具体应用法律若干问题的解释",
+      "short_title": "城镇房屋租赁合同司法解释",
+      "enacting_body": "最高人民法院",
+      "enacted_on": null,
+      "base_effective_from": "2021-01-01"
+    },
+    {
+      "source_file": "data/legal_sources/interpretations/关于审理技术合同纠纷案件适用法律若干问题的解释（2020）.md",
+      "law_id": "technology-contract-interpretation-2020",
+      "title": "最高人民法院关于审理技术合同纠纷案件适用法律若干问题的解释",
+      "short_title": "技术合同司法解释",
+      "enacting_body": "最高人民法院",
+      "enacted_on": null,
+      "base_effective_from": "2021-01-01"
+    },
+    {
+      "source_file": "data/legal_sources/interpretations/关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）.md",
+      "law_id": "construction-contract-interpretation-2020-1",
+      "title": "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）",
+      "short_title": "建设工程施工合同司法解释（一）",
+      "enacting_body": "最高人民法院",
+      "enacted_on": null,
+      "base_effective_from": "2021-01-01"
+    },
+    {
+      "source_file": "data/legal_sources/interpretations/最高法_建设工程施工合同解释二_2026.md",
+      "law_id": "construction-contract-interpretation-2026-2",
+      "title": "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（二）",
+      "short_title": "建设工程施工合同司法解释（二）",
+      "enacting_body": "最高人民法院",
+      "enacted_on": "2026-03-17",
+      "base_effective_from": "2026-06-30"
+    },
+    {
+      "source_file": "data/legal_sources/interpretations/最高法_融资租赁合同解释_2020年修正.md",
+      "law_id": "financial-leasing-contract-interpretation-2020",
+      "title": "最高人民法院关于审理融资租赁合同纠纷案件适用法律问题的解释",
+      "short_title": "融资租赁合同司法解释",
+      "enacting_body": "最高人民法院",
+      "enacted_on": null,
+      "base_effective_from": "2021-01-01"
+    }
+  ]
+}

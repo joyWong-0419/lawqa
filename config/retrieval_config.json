@@ -1,0 +1,72 @@
+{
+  "paths": {
+    "db_path": "data/legal_sources_civil_code.sqlite",
+    "index_dir": "data/indexes",
+    "legal_terms_dict": "config/legal_terms_dict.txt"
+  },
+  "providers": {
+    "embedding": {
+      "backend": "openai_compatible",
+      "model": "BAAI/bge-m3",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "api_key_env": "SILICONFLOW_API_KEY",
+      "batch_size": 32,
+      "timeout_sec": 60.0,
+      "normalize": true
+    },
+    "rerank": {
+      "backend": "openai_compatible",
+      "model": "BAAI/bge-reranker-v2-m3",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "api_key_env": "SILICONFLOW_API_KEY",
+      "timeout_sec": 60.0
+    },
+    "query_adapter_llm": {
+      "enabled": false,
+      "backend": "openai_compatible",
+      "model": "Qwen/Qwen2.5-32B-Instruct",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "api_key_env": "SILICONFLOW_API_KEY",
+      "timeout_sec": 30.0
+    }
+  },
+  "query_adapter": {
+    "enable_query_adapter": true,
+    "clause_length_threshold": 65,
+    "max_sub_queries": 4,
+    "use_llm_when_enabled": false
+  },
+  "stage0_router": {
+    "enable_router": true,
+    "preferred_law_boost": 0.005,
+    "preferred_chapter_boost": 0.003,
+    "contract_domain_prior_boost": 0.0015
+  },
+  "stage1_hybrid": {
+    "enable_bm25": true,
+    "enable_dense": true,
+    "bm25_top_k": 20,
+    "dense_top_k": 20,
+    "rrf_k": 60,
+    "w_bm25": 1.0,
+    "w_dense": 1.0,
+    "seed_top_k": 12
+  },
+  "stage2_graph": {
+    "enable_graph": true,
+    "enable_graph_closure": true,
+    "reverse_seed_top_k": 5,
+    "reverse_cap_per_article": 5,
+    "reverse_preferred_law_bonus": 0.08,
+    "reverse_general_interp_bonus": 0.03,
+    "max_candidate_pool": 35
+  },
+  "stage3_rerank": {
+    "enable_rerank": true,
+    "final_top_k": 8,
+    "enable_pairing_protection": true,
+    "pairing_anchor_top_k": 3,
+    "pairing_lookahead_rank": 14,
+    "enable_prev_article_protection": true
+  }
+}
