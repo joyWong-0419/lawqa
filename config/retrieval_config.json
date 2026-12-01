@@ -6,27 +6,30 @@
   },
   "providers": {
     "embedding": {
-      "backend": "openai_compatible",
-      "model": "BAAI/bge-m3",
-      "base_url": "https://api.siliconflow.cn/v1",
-      "api_key_env": "SILICONFLOW_API_KEY",
-      "batch_size": 32,
+      "backend": "dashscope_embedding",
+      "model": "qwen3.7-text-embedding",
+      "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "batch_size": 20,
+      "dimensions": 1024,
+      "query_instruction": "Given a Chinese legal question or contract clause, retrieve the most relevant PRC Civil Code articles and Supreme People's Court judicial interpretations.",
       "timeout_sec": 60.0,
       "normalize": true
     },
     "rerank": {
-      "backend": "openai_compatible",
-      "model": "BAAI/bge-reranker-v2-m3",
-      "base_url": "https://api.siliconflow.cn/v1",
-      "api_key_env": "SILICONFLOW_API_KEY",
+      "backend": "dashscope_rerank",
+      "model": "qwen3.7-text-rerank",
+      "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "instruct": "Given a Chinese legal question or contract clause, retrieve and rank the most legally relevant PRC Civil Code articles and Supreme People's Court judicial interpretations.",
       "timeout_sec": 60.0
     },
     "query_adapter_llm": {
       "enabled": false,
       "backend": "openai_compatible",
-      "model": "Qwen/Qwen2.5-32B-Instruct",
-      "base_url": "https://api.siliconflow.cn/v1",
-      "api_key_env": "SILICONFLOW_API_KEY",
+      "model": "qwen-plus",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key_env": "DASHSCOPE_API_KEY",
       "timeout_sec": 30.0
     }
   },
@@ -38,9 +41,9 @@
   },
   "stage0_router": {
     "enable_router": true,
-    "preferred_law_boost": 0.005,
-    "preferred_chapter_boost": 0.003,
-    "contract_domain_prior_boost": 0.0015
+    "preferred_law_boost": 0.001,
+    "preferred_chapter_boost": 0.001,
+    "contract_domain_prior_boost": 0.0005
   },
   "stage1_hybrid": {
     "enable_bm25": true,
@@ -48,7 +51,7 @@
     "bm25_top_k": 20,
     "dense_top_k": 20,
     "rrf_k": 60,
-    "w_bm25": 1.0,
+    "w_bm25": 0.55,
     "w_dense": 1.0,
     "seed_top_k": 12
   },

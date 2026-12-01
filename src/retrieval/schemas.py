@@ -298,6 +298,7 @@ class RetrievalTrace:
     adapted_query: AdaptedQuery
     sub_query_traces: list[dict[str, Any]] = field(default_factory=list)
     merged_candidate_count: int = 0
+    merged_candidate_ids: list[str] = field(default_factory=list)
     graph_added_count: int = 0
     graph_closure_added_count: int = 0
     pairing_events: list[dict[str, Any]] = field(default_factory=list)
@@ -309,6 +310,7 @@ class RetrievalTrace:
             "adapted_query": self.adapted_query.to_dict(),
             "sub_query_traces": self.sub_query_traces,
             "merged_candidate_count": self.merged_candidate_count,
+            "merged_candidate_ids": self.merged_candidate_ids,
             "graph_added_count": self.graph_added_count,
             "graph_closure_added_count": self.graph_closure_added_count,
             "pairing_events": self.pairing_events,

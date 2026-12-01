@@ -66,19 +66,28 @@ class LegalTokenizer:
         self._load_dict()
 
     def _load_dict(self) -> None:
+        parsed_entries: list[tuple[str, int, str | None]] = []
         if self.dict_path and self.dict_path.is_file():
             for line in self.dict_path.read_text(encoding="utf-8").splitlines():
                 s = line.strip()
                 if not s or s.startswith("#"):
                     continue
-                term = s.split()[0]
+                parts = s.split()
+                term = parts[0]
+                freq = int(parts[1]) if len(parts) >= 2 and parts[1].isdigit() else 10000
+                tag = parts[2] if len(parts) >= 3 else None
                 if term:
                     self.custom_terms.append(term)
+                    parsed_entries.append((term, freq, tag))
         try:
             import jieba  # type: ignore
 
-            if self.dict_path and self.dict_path.is_file():
-                jieba.load_userdict(str(self.dict_path))
+            cache_dir = Path(__file__).resolve().parents[2] / "data" / "indexes"
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            jieba.dt.tmp_dir = str(cache_dir)
+            jieba.dt.cache_file = str(cache_dir / "jieba.cache")
+            for term, freq, tag in parsed_entries:
+                jieba.add_word(term, freq=freq, tag=tag)
             self._jieba = jieba
             self._use_jieba = True
         except ImportError:

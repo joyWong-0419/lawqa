@@ -18,6 +18,7 @@ from .providers import (
     create_chat_provider,
     create_embedding_provider,
     create_rerank_provider,
+    load_dotenv_if_present,
 )
 from .query_adapter import QueryAdapter
 from .reranker import LegalReranker, MergedCandidate
@@ -60,6 +61,7 @@ class LegalRetrievalPipeline:
         cfg_path = Path(config_path).resolve()
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
         root = Path(project_root).resolve() if project_root else cfg_path.parents[1]
+        load_dotenv_if_present(root / ".env")
 
         paths = cfg.get("paths", {})
         db_path = (root / paths.get("db_path", "data/legal_sources_civil_code.sqlite")).resolve()
@@ -366,6 +368,7 @@ class LegalRetrievalPipeline:
             adapted_query=adapted,
             sub_query_traces=sub_query_traces,
             merged_candidate_count=len(merged),
+            merged_candidate_ids=list(merged.keys()),
             graph_added_count=len(total_graph_added),
             graph_closure_added_count=len(total_closure_added),
             pairing_events=pairing_events,

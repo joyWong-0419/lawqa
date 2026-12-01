@@ -14,7 +14,14 @@ if str(ROOT) not in sys.path:
 from src.retrieval.graph_expander import LegalGraphExpander
 from src.retrieval.hybrid import HybridCandidate, HybridRetriever, compute_file_sha256, load_articles_from_sqlite
 from src.retrieval.pipeline import LegalRetrievalPipeline
-from src.retrieval.providers import LLMChatProvider, RerankProvider
+from src.retrieval.providers import (
+    DashScopeEmbeddingProvider,
+    DashScopeRerankProvider,
+    LLMChatProvider,
+    OpenAICompatibleEmbeddingProvider,
+    RerankProvider,
+    load_dotenv_if_present,
+)
 from src.retrieval.query_adapter import QueryAdapter
 from src.retrieval.reranker import LegalReranker, MergedCandidate
 from src.retrieval.router import QueryRouter, cn_to_int, parse_article_citations
@@ -413,6 +420,104 @@ class TestEndToEndPipelineOffline(unittest.TestCase):
     def test_database_readonly_integrity(self) -> None:
         sha_after = compute_file_sha256(DB_PATH)
         self.assertEqual(self.sha_before, sha_after)
+
+
+class TestDashScopeProvidersAndDotenv(unittest.TestCase):
+    def test_dashscope_native_qwen37_embedding_payload_and_parsing(self) -> None:
+        emb = DashScopeEmbeddingProvider(
+            model="qwen3.7-text-embedding",
+            api_key="dummy-key",
+            batch_size=20,
+            dimensions=1024,
+            query_instruction="Retrieve relevant PRC Civil Code articles.",
+        )
+        doc_payload = emb._build_payload(["条文一", "条文二"], text_type="document")
+        self.assertEqual(doc_payload["model"], "qwen3.7-text-embedding")
+        self.assertEqual(doc_payload["input"]["texts"], ["条文一", "条文二"])
+        self.assertEqual(doc_payload["parameters"]["text_type"], "document")
+        self.assertEqual(doc_payload["parameters"]["dimension"], 1024)
+        self.assertNotIn("instruct", doc_payload["parameters"])
+
+        q_payload = emb._build_payload(["违约金过高怎么调"], text_type="query")
+        self.assertEqual(q_payload["parameters"]["text_type"], "query")
+        self.assertEqual(q_payload["parameters"]["instruct"], "Retrieve relevant PRC Civil Code articles.")
+
+        mock_resp = {
+            "output": {
+                "embeddings": [
+                    {"text_index": 1, "embedding": [0.0, 3.0, 4.0]},
+                    {"text_index": 0, "embedding": [3.0, 4.0, 0.0]},
+                ]
+            }
+        }
+        vecs = emb._parse_embeddings(mock_resp)
+        self.assertAlmostEqual(vecs[0][0], 0.6, places=5)
+        self.assertAlmostEqual(vecs[1][2], 0.8, places=5)
+
+    def test_dashscope_embedding_payload_dimensions(self) -> None:
+        emb = OpenAICompatibleEmbeddingProvider(
+            model="text-embedding-v4",
+            base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+            api_key="dummy-key",
+            batch_size=10,
+            dimensions=1024,
+        )
+        payload = emb._build_payload(["条文一", "条文二"])
+        self.assertEqual(payload["model"], "text-embedding-v4")
+        self.assertEqual(payload["dimensions"], 1024)
+        self.assertEqual(len(payload["input"]), 2)
+        self.assertEqual(emb.batch_size, 10)
+
+    def test_dashscope_rerank_payload_and_response_parsing(self) -> None:
+        rr = DashScopeRerankProvider(
+            model="qwen3-rerank",
+            api_key="dummy-key",
+            instruct="Rank legal articles by relevance.",
+        )
+        payload = rr._build_payload("违约金调整", ["doc0", "doc1"])
+        self.assertEqual(payload["model"], "qwen3-rerank")
+        self.assertEqual(payload["input"]["query"], "违约金调整")
+        self.assertEqual(payload["parameters"]["top_n"], 2)
+        self.assertEqual(payload["parameters"]["return_documents"], False)
+        self.assertIn("instruct", payload["parameters"])
+
+        # gte-rerank-v2 should NOT send instruct parameter
+        rr_gte = DashScopeRerankProvider(
+            model="gte-rerank-v2",
+            api_key="dummy-key",
+            instruct="ignored for gte",
+        )
+        self.assertNotIn("instruct", rr_gte._build_payload("q", ["d"])["parameters"])
+
+        # Response parsing out-of-order indexes
+        mock_resp = {
+            "output": {
+                "results": [
+                    {"index": 1, "relevance_score": 0.91},
+                    {"index": 0, "relevance_score": 0.23},
+                ]
+            }
+        }
+        scores = rr._parse_scores(mock_resp, 2)
+        self.assertEqual(scores, [0.23, 0.91])
+
+    def test_dotenv_loader_does_not_override_existing_env(self) -> None:
+        import os
+        import tempfile
+
+        test_key = "_TEST_CONTRACT_QA_ENV_VAR"
+        os.environ.pop(test_key, None)
+        with tempfile.TemporaryDirectory() as td:
+            env_file = Path(td) / ".env"
+            env_file.write_text(f'# comment\n{test_key}="sk-from-dotenv"\n', encoding="utf-8")
+            load_dotenv_if_present(env_file)
+            self.assertEqual(os.environ.get(test_key), "sk-from-dotenv")
+
+            # Existing env var must NOT be overwritten
+            os.environ[test_key] = "sk-from-os"
+            load_dotenv_if_present(env_file)
+            self.assertEqual(os.environ.get(test_key), "sk-from-os")
+        os.environ.pop(test_key, None)
 
 
 if __name__ == "__main__":

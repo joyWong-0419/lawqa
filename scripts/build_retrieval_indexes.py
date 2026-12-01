@@ -6,6 +6,7 @@ import argparse
 import json
 import pickle
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -22,13 +23,43 @@ from src.retrieval.hybrid import (  # noqa: E402
 from src.retrieval.providers import (  # noqa: E402
     DeterministicHashEmbeddingProvider,
     create_embedding_provider,
+    create_rerank_provider,
+    load_dotenv_if_present,
 )
 
 
 DEFAULT_CONFIG = ROOT / "config" / "retrieval_config.json"
 
 
+def check_api_connectivity(config_path: Path) -> None:
+    """Quick 1-call smoke test for both Embedding and Rerank APIs."""
+    load_dotenv_if_present(ROOT / ".env")
+    cfg = json.loads(config_path.read_text(encoding="utf-8"))
+    prov_cfg = cfg.get("providers", {})
+
+    emb = create_embedding_provider(prov_cfg.get("embedding", {}))
+    t0 = time.perf_counter()
+    vec = emb.embed_query("违约金过分高于造成的损失如何调整")
+    t_emb = (time.perf_counter() - t0) * 1000.0
+    print(f"[OK] Embedding ({emb.model_name}): dim={len(vec)}, latency={t_emb:.1f}ms")
+
+    reranker = create_rerank_provider(prov_cfg.get("rerank", {}))
+    t1 = time.perf_counter()
+    scores = reranker.rerank(
+        "违约金过高怎么调减",
+        [
+            "民法典 | 第585条 | 约定的违约金过分高于造成的损失的，人民法院可以根据当事人的请求予以适当减少。",
+            "民法典 | 第10条 | 处理民事纠纷，应当依照法律；法律没有规定的，可以适用习惯。",
+        ],
+    )
+    t_rr = (time.perf_counter() - t1) * 1000.0
+    print(f"[OK] Rerank ({reranker.model_name}): scores={scores}, latency={t_rr:.1f}ms")
+    if scores[0] <= scores[1]:
+        print("[WARN] Rerank score ordering unexpected; please inspect scores above.")
+
+
 def build_indexes(config_path: Path, *, offline_hash: bool = False) -> dict:
+    load_dotenv_if_present(ROOT / ".env")
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     paths = cfg.get("paths", {})
     db_path = (ROOT / paths.get("db_path", "data/legal_sources_civil_code.sqlite")).resolve()
@@ -49,6 +80,7 @@ def build_indexes(config_path: Path, *, offline_hash: bool = False) -> dict:
     meta_path.write_text(json.dumps(meta_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # 2. Build & serialize BM25 index
+    t0 = time.perf_counter()
     tokenizer = LegalTokenizer(dict_path)
     tokenized_corpus = [tokenizer.tokenize(r.indexable_text) for r in records]
     try:
@@ -71,22 +103,65 @@ def build_indexes(config_path: Path, *, offline_hash: bool = False) -> dict:
             },
             f,
         )
+    print(
+        f"[OK] Built BM25 ({bm25_backend}, jieba={tokenizer._use_jieba}) "
+        f"in {(time.perf_counter() - t0):.2f}s"
+    )
 
-    # 3. Build & save Dense Embeddings
+    # 3. Build & save Dense Embeddings (with checkpoint/resume support)
     if offline_hash:
         emb_provider = DeterministicHashEmbeddingProvider(dim=256)
     else:
         emb_provider = create_embedding_provider(cfg.get("providers", {}).get("embedding", {}))
 
-    vectors = emb_provider.embed_texts([r.indexable_text for r in records])
     import numpy as np  # type: ignore
 
-    matrix = np.asarray(vectors, dtype=np.float32)
+    ckpt_path = index_dir / "_embeddings_checkpoint.npy"
+    ckpt_meta_path = index_dir / "_embeddings_checkpoint.json"
+    all_texts = [r.indexable_text for r in records]
+    total = len(all_texts)
+
+    start_idx = 0
+    existing_vecs: list[list[float]] = []
+    if ckpt_path.is_file() and ckpt_meta_path.is_file():
+        ckpt_meta = json.loads(ckpt_meta_path.read_text(encoding="utf-8"))
+        if (
+            ckpt_meta.get("embedding_model") == emb_provider.model_name
+            and ckpt_meta.get("total") == total
+        ):
+            arr = np.load(ckpt_path)
+            start_idx = int(arr.shape[0])
+            existing_vecs = arr.tolist()
+            print(f"[RESUME] Loaded checkpoint: {start_idx}/{total} vectors", flush=True)
+
+    t1 = time.perf_counter()
+    chunk_size = 100
+    for chunk_start in range(start_idx, total, chunk_size):
+        chunk_texts = all_texts[chunk_start : chunk_start + chunk_size]
+        chunk_vecs = emb_provider.embed_texts(chunk_texts)
+        existing_vecs.extend(chunk_vecs)
+        done = len(existing_vecs)
+        np.save(ckpt_path, np.asarray(existing_vecs, dtype=np.float32))
+        ckpt_meta_path.write_text(
+            json.dumps(
+                {"embedding_model": emb_provider.model_name, "done": done, "total": total},
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        elapsed = time.perf_counter() - t1
+        print(f"  Embedding progress: {done}/{total} ({elapsed:.1f}s)", flush=True)
+
+    matrix = np.asarray(existing_vecs, dtype=np.float32)
     if matrix.ndim != 2 or matrix.shape[0] != len(records):
         raise RuntimeError(f"Unexpected embedding matrix shape: {matrix.shape}")
 
     emb_path = index_dir / "dense_embeddings.npy"
     np.save(emb_path, matrix)
+    if ckpt_path.is_file():
+        ckpt_path.unlink()
+    if ckpt_meta_path.is_file():
+        ckpt_meta_path.unlink()
 
     # 4. Write index_manifest.json
     manifest = {
@@ -110,12 +185,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument(
+        "--check-api",
+        action="store_true",
+        help="Verify Embedding and Rerank API connectivity (2 tiny test calls) without building full indexes",
+    )
+    parser.add_argument(
         "--offline-hash",
         action="store_true",
         help="Use deterministic offline hash embeddings (for local smoke test without API keys)",
     )
     args = parser.parse_args()
-    manifest = build_indexes(args.config.resolve(), offline_hash=args.offline_hash)
+    cfg_path = args.config.resolve()
+    if args.check_api:
+        check_api_connectivity(cfg_path)
+        return 0
+    manifest = build_indexes(cfg_path, offline_hash=args.offline_hash)
     print("Indexes built successfully:")
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
     return 0

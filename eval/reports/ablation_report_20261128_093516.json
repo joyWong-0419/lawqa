@@ -1,0 +1,4609 @@
+{
+  "meta": {
+    "timestamp": "2026-11-28T09:35:16",
+    "eval_file": "E:\\program\\contract-qa\\eval\\legal_retrieval_eval.jsonl",
+    "total_queries": 25,
+    "category_counts": {
+      "A_exact_citation_terms": 3,
+      "B_colloquial_scenarios": 5,
+      "C_multi_hop_linkage": 7,
+      "D_named_contracts": 10
+    },
+    "category_distribution": "A类 3 题 / B类 5 题 / C类 7 题 / D类 10 题",
+    "embedding_model": "qwen3.7-text-embedding",
+    "rerank_model": "qwen3.7-text-rerank",
+    "embedding_api_calls_actual": 25,
+    "offline": false
+  },
+  "experiments": [
+    {
+      "name": "Exp 0 (BM25-Only)",
+      "desc": "纯 BM25 关键词检索（含法律词典与主题增强文本）",
+      "flags": {
+        "enable_query_adapter": false,
+        "enable_router": false,
+        "enable_bm25": true,
+        "enable_dense": false,
+        "enable_graph": false,
+        "enable_graph_closure": false,
+        "enable_rerank": false,
+        "enable_pairing_protection": false,
+        "enable_prev_article_protection": false
+      },
+      "overall": {
+        "pool_recall": 0.6993,
+        "recall_5": 0.5693,
+        "recall_8": 0.6693,
+        "primary_recall_8": 0.52,
+        "mrr_8": 0.241,
+        "ndcg_8": 0.4677,
+        "pair_hit_8": 0.48,
+        "effective_latency_ms": 3.2392
+      },
+      "by_category": {
+        "A_exact_citation_terms": {
+          "pool_recall": 0.6667,
+          "recall_5": 0.6667,
+          "recall_8": 0.6667,
+          "primary_recall_8": 0.6667,
+          "mrr_8": 0.6667,
+          "ndcg_8": 0.6546,
+          "pair_hit_8": 0.6667,
+          "effective_latency_ms": 3.2033
+        },
+        "B_colloquial_scenarios": {
+          "pool_recall": 0.6,
+          "recall_5": 0.45,
+          "recall_8": 0.6,
+          "primary_recall_8": 0.4,
+          "mrr_8": 0.0667,
+          "ndcg_8": 0.3155,
+          "pair_hit_8": 0.4,
+          "effective_latency_ms": 3.216
+        },
+        "C_multi_hop_linkage": {
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 0.9286,
+          "primary_recall_8": 0.8571,
+          "mrr_8": 0.3202,
+          "ndcg_8": 0.6354,
+          "pair_hit_8": 0.8571,
+          "effective_latency_ms": 3.5229
+        },
+        "D_named_contracts": {
+          "pool_recall": 0.5483,
+          "recall_5": 0.4733,
+          "recall_8": 0.5233,
+          "primary_recall_8": 0.3,
+          "mrr_8": 0.145,
+          "ndcg_8": 0.3704,
+          "pair_hit_8": 0.2,
+          "effective_latency_ms": 3.063
+        }
+      },
+      "per_query": [
+        {
+          "id": "A01",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第585条违约金过高的认定标准是什么？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-contract-general-interpretation-2023:55:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-cn:821:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-cn:624:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.41,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A02",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第511条规定的约定不明兜底规则适用前提是什么？",
+          "gold_primary": [
+            "civil-code-cn:511:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:510:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:108:v1",
+            "civil-code-cn:193:v1",
+            "civil-code-cn:837:v1",
+            "civil-code-cn:647:v1",
+            "civil-code-cn:198:v1",
+            "civil-code-cn:602:v1",
+            "civil-code-cn:1097:v1",
+            "civil-code-cn:827:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.12,
+          "pool_recall": 0.0,
+          "recall_5": 0.0,
+          "recall_8": 0.0,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.0,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:511:v1",
+            "civil-code-cn:510:v1"
+          ]
+        },
+        {
+          "id": "A03",
+          "category": "A_exact_citation_terms",
+          "query": "不安抗辩权中，先履行一方中止履行后是否必须通知对方？对方不提供担保能否解除合同？",
+          "gold_primary": [
+            "civil-code-cn:528:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:527:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:528:v1",
+            "civil-code-cn:526:v1",
+            "civil-code-cn:527:v1",
+            "technology-contract-interpretation-2020:15:v1",
+            "civil-code-cn:529:v1",
+            "civil-code-cn:563:v1",
+            "civil-code-cn:565:v1",
+            "civil-code-contract-general-interpretation-2023:48:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.08,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 0.9639404333166532,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B01",
+          "category": "B_colloquial_scenarios",
+          "query": "签了认购书交了定金，对方反悔不签正式合同怎么赔？",
+          "gold_primary": [
+            "civil-code-cn:495:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-contract-general-interpretation-2023:7:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:586:v1",
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-cn:587:v1",
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-cn:495:v1",
+            "civil-code-cn:788:v1",
+            "civil-code-cn:789:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.12,
+          "pool_recall": 0.5,
+          "recall_5": 0.25,
+          "recall_8": 0.5,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.3190705793358535,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-contract-general-interpretation-2023:7:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1"
+          ]
+        },
+        {
+          "id": "B02",
+          "category": "B_colloquial_scenarios",
+          "query": "没有签书面买卖合同，只有送货单和发票能证明合同成立吗？",
+          "gold_primary": [
+            "civil-code-cn:490:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:1:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:1:v1",
+            "sale-contract-interpretation-2020:5:v1",
+            "civil-code-cn:623:v1",
+            "construction-contract-interpretation-2020-1:20:v1",
+            "civil-code-contract-general-interpretation-2023:4:v1",
+            "civil-code-cn:685:v1",
+            "civil-code-cn:140:v1",
+            "civil-code-cn:614:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.32,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:490:v1"
+          ]
+        },
+        {
+          "id": "B03",
+          "category": "B_colloquial_scenarios",
+          "query": "网上签电子合同，平台只放了个勾选框或者弹窗，算尽到免责格式条款的提示说明义务吗？",
+          "gold_primary": [
+            "civil-code-cn:496:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:10:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-cn:498:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-cn:497:v1",
+            "civil-code-cn:512:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "sale-contract-interpretation-2020:24:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.65,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.5697222754831122,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B04",
+          "category": "B_colloquial_scenarios",
+          "query": "健身房办卡合同里的霸王条款写着会员受伤概不负责、因商家重大过失造成财产损失也不赔，这种免责格式条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:497:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:506:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:506:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "civil-code-cn:43:v1",
+            "civil-code-cn:498:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-cn:802:v1",
+            "civil-code-cn:929:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 4.64,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:497:v1"
+          ]
+        },
+        {
+          "id": "B05",
+          "category": "B_colloquial_scenarios",
+          "query": "签完供货合同后政策突变导致原材料价格暴涨，按原价继续履约要亏惨，能找法院要求调价或者解约吗？",
+          "gold_primary": [
+            "civil-code-cn:533:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:32:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:32:v1",
+            "sale-contract-interpretation-2020:16:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "technology-contract-interpretation-2020:10:v1",
+            "sale-contract-interpretation-2020:17:v1",
+            "civil-code-cn:803:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 4.35,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.13770577618809332,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:533:v1"
+          ]
+        },
+        {
+          "id": "C01",
+          "category": "C_multi_hop_linkage",
+          "query": "买卖合同因为违约解除后，守约方还能主张违约金吗？如果违约金定得太高法院怎么判断要不要调低？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:20:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "sale-contract-interpretation-2020:31:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "sale-contract-interpretation-2020:18:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.26,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7059324984594564,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C02",
+          "category": "C_multi_hop_linkage",
+          "query": "租房合同被判无效或提前解除，承租人经房东同意花钱做的装修怎么处理？",
+          "gold_primary": [
+            "civil-code-cn:715:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:9:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:9:v1",
+            "housing-rental-contract-interpretation-2020:10:v1",
+            "housing-rental-contract-interpretation-2020:11:v1",
+            "housing-rental-contract-interpretation-2020:12:v1",
+            "civil-code-cn:755:v1",
+            "housing-rental-contract-interpretation-2020:2:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.74,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 0.75,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.4671445995090871,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:715:v1"
+          ]
+        },
+        {
+          "id": "C03",
+          "category": "C_multi_hop_linkage",
+          "query": "违约造成的可得利益损失难以按常规利润或定期合同租金计算时，法院怎么综合酌定？",
+          "gold_primary": [
+            "civil-code-cn:584:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:62:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:62:v1",
+            "sale-contract-interpretation-2020:22:v1",
+            "civil-code-contract-general-interpretation-2023:63:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1",
+            "civil-code-cn:584:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.37,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.125,
+          "ndcg_8": 0.5895849928640534,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C04",
+          "category": "C_multi_hop_linkage",
+          "query": "合同被认定无效后，财产怎么返还或折价补偿？已经付出去的钱能要资金占用费吗，按什么利率算？",
+          "gold_primary": [
+            "civil-code-cn:157:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-contract-general-interpretation-2023:25:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:25:v1",
+            "construction-contract-interpretation-2026-2:14:v1",
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-cn:157:v1",
+            "technology-contract-interpretation-2020:11:v1",
+            "civil-code-contract-general-interpretation-2023:19:v1",
+            "civil-code-cn:53:v1",
+            "construction-contract-interpretation-2026-2:12:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.69,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.6758840844016503,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C05",
+          "category": "C_multi_hop_linkage",
+          "query": "合同约定定金，但如果双方都构成根本违约，或者一方只履行了部分合同，定金罚则还适用吗？",
+          "gold_primary": [
+            "civil-code-cn:587:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:68:v1",
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:586:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-cn:587:v1",
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "civil-code-cn:515:v1",
+            "civil-code-cn:561:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.24,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2,
+          "ndcg_8": 0.6757530003655132,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C06",
+          "category": "C_multi_hop_linkage",
+          "query": "法定代表人未经决议越权签约，或者公司员工超越职权对外签合同，合同对公司有效吗？",
+          "gold_primary": [
+            "civil-code-cn:504:v1",
+            "civil-code-cn:172:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:21:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:504:v1",
+            "civil-code-cn:71:v1",
+            "civil-code-contract-general-interpretation-2023:21:v1",
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:22:v1",
+            "civil-code-cn:81:v1",
+            "civil-code-cn:172:v1",
+            "civil-code-cn:85:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.79,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 0.8466910790763054,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C07",
+          "category": "C_multi_hop_linkage",
+          "query": "债务人怠于追讨到期债权，债权人直接起诉次债务人行使代位权应由哪个法院管辖？有仲裁协议还能起诉吗？要不要追加债务人为第三人？",
+          "gold_primary": [
+            "civil-code-cn:535:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:39:v1",
+            "civil-code-contract-general-interpretation-2023:38:v1",
+            "civil-code-cn:535:v1",
+            "civil-code-contract-general-interpretation-2023:40:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:33:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1",
+            "civil-code-contract-general-interpretation-2023:46:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 5.57,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 0.75,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.48671147593342123,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-contract-general-interpretation-2023:35:v1"
+          ]
+        },
+        {
+          "id": "D01",
+          "category": "D_named_contracts",
+          "query": "建设工程价款优先受偿权最长多久行使？利息和停窝工损失算吗？",
+          "gold_primary": [
+            "civil-code-cn:807:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:17:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:21:v1",
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2020-1:27:v1",
+            "construction-contract-interpretation-2026-2:18:v1",
+            "construction-contract-interpretation-2026-2:14:v1",
+            "construction-contract-interpretation-2020-1:42:v1",
+            "construction-contract-interpretation-2020-1:36:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1.7,
+          "pool_recall": 0.75,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.3288315337890528,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:807:v1",
+            "construction-contract-interpretation-2026-2:17:v1"
+          ]
+        },
+        {
+          "id": "D02",
+          "category": "D_named_contracts",
+          "query": "发包人没经过竣工验收就擅自使用房屋，发现质量问题还能找施工方吗？",
+          "gold_primary": [
+            "civil-code-cn:799:v1",
+            "civil-code-cn:802:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:14:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:14:v1",
+            "construction-contract-interpretation-2020-1:9:v1",
+            "construction-contract-interpretation-2026-2:22:v1",
+            "construction-contract-interpretation-2020-1:17:v1",
+            "civil-code-cn:801:v1",
+            "sale-contract-interpretation-2020:14:v1",
+            "civil-code-cn:883:v1",
+            "construction-contract-interpretation-2020-1:8:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.69,
+          "pool_recall": 0.3333333333333333,
+          "recall_5": 0.3333333333333333,
+          "recall_8": 0.3333333333333333,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.18543279769614657,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:799:v1",
+            "civil-code-cn:802:v1"
+          ]
+        },
+        {
+          "id": "D03",
+          "category": "D_named_contracts",
+          "query": "挂靠借用建筑企业资质签的施工合同有效吗？出借资质方收管理费法院支持吗？发包人不知情时挂靠人能直接找发包人要工程款吗？",
+          "gold_primary": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:1:v1",
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2026-2:4:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2026-2:4:v1",
+            "construction-contract-interpretation-2020-1:7:v1",
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2026-2:5:v1",
+            "construction-contract-interpretation-2026-2:7:v1",
+            "construction-contract-interpretation-2020-1:13:v1",
+            "construction-contract-interpretation-2020-1:43:v1",
+            "civil-code-cn:1211:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 4.59,
+          "pool_recall": 0.4,
+          "recall_5": 0.4,
+          "recall_8": 0.4,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.24153350098894139,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1",
+            "construction-contract-interpretation-2020-1:1:v1"
+          ]
+        },
+        {
+          "id": "D04",
+          "category": "D_named_contracts",
+          "query": "房东把同一套房租给两个租客，都签了有效合同，谁有权入住？",
+          "gold_primary": [
+            "civil-code-cn:708:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:5:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:9:v1",
+            "civil-code-cn:699:v1",
+            "civil-code-cn:834:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1",
+            "civil-code-contract-general-interpretation-2023:44:v1",
+            "housing-rental-contract-interpretation-2020:5:v1",
+            "civil-code-cn:932:v1",
+            "technology-contract-interpretation-2020:26:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.67,
+          "pool_recall": 0.5,
+          "recall_5": 0.0,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.09810357436897517,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:708:v1"
+          ]
+        },
+        {
+          "id": "D05",
+          "category": "D_named_contracts",
+          "query": "租期还没到房东把房子卖给别人了，新房东能赶租客走吗？如果租房前房子已经抵押了呢？",
+          "gold_primary": [
+            "civil-code-cn:725:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:405:v1",
+            "housing-rental-contract-interpretation-2020:14:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:405:v1",
+            "civil-code-cn:401:v1",
+            "civil-code-cn:404:v1",
+            "civil-code-cn:940:v1",
+            "civil-code-cn:394:v1",
+            "civil-code-cn:423:v1",
+            "civil-code-cn:422:v1",
+            "civil-code-cn:414:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.6,
+          "pool_recall": 0.3333333333333333,
+          "recall_5": 0.3333333333333333,
+          "recall_8": 0.3333333333333333,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.24207625393180188,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:725:v1",
+            "housing-rental-contract-interpretation-2020:14:v1"
+          ]
+        },
+        {
+          "id": "D06",
+          "category": "D_named_contracts",
+          "query": "买卖合同约定所有权保留，买受人已经付了八成货款后违约没付尾款，出卖人还能主张取回设备吗？",
+          "gold_primary": [
+            "civil-code-cn:642:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:641:v1",
+            "sale-contract-interpretation-2020:26:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:26:v1",
+            "sale-contract-interpretation-2020:31:v1",
+            "civil-code-cn:643:v1",
+            "civil-code-cn:642:v1",
+            "sale-contract-interpretation-2020:18:v1",
+            "sale-contract-interpretation-2020:25:v1",
+            "sale-contract-interpretation-2020:13:v1",
+            "sale-contract-interpretation-2020:10:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.94,
+          "pool_recall": 0.6666666666666666,
+          "recall_5": 0.6666666666666666,
+          "recall_8": 0.6666666666666666,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.5548459574357494,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-cn:641:v1"
+          ]
+        },
+        {
+          "id": "D07",
+          "category": "D_named_contracts",
+          "query": "买卖合同没有约定质量检验期限，买受人收到货超过两年才提出质量有问题，还能索赔吗？",
+          "gold_primary": [
+            "civil-code-cn:621:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:12:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:621:v1",
+            "civil-code-cn:620:v1",
+            "sale-contract-interpretation-2020:16:v1",
+            "sale-contract-interpretation-2020:31:v1",
+            "sale-contract-interpretation-2020:14:v1",
+            "sale-contract-interpretation-2020:15:v1",
+            "civil-code-cn:628:v1",
+            "civil-code-cn:880:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.37,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 0.8262346571285599,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "sale-contract-interpretation-2020:12:v1"
+          ]
+        },
+        {
+          "id": "D08",
+          "category": "D_named_contracts",
+          "query": "承租人把自有设备卖给融资租赁公司再租回来，算不算融资租赁？",
+          "gold_primary": [
+            "civil-code-cn:735:v1"
+          ],
+          "gold_supporting": [
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "financial-leasing-contract-interpretation-2020:2:v1"
+          ],
+          "retrieved_top8": [
+            "financial-leasing-contract-interpretation-2020:2:v1",
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "financial-leasing-contract-interpretation-2020:14:v1",
+            "civil-code-cn:76:v1",
+            "civil-code-cn:735:v1",
+            "civil-code-cn:726:v1",
+            "civil-code-cn:71:v1",
+            "technology-contract-interpretation-2020:10:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.44,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2,
+          "ndcg_8": 0.6757530003655132,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D09",
+          "category": "D_named_contracts",
+          "query": "技术开发合同里当事人没条件独立实施专利，可以许可给别人用吗？",
+          "gold_primary": [
+            "civil-code-cn:859:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:21:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:21:v1",
+            "technology-contract-interpretation-2020:27:v1",
+            "technology-contract-interpretation-2020:25:v1",
+            "civil-code-cn:866:v1",
+            "civil-code-cn:867:v1",
+            "technology-contract-interpretation-2020:28:v1",
+            "civil-code-cn:872:v1",
+            "civil-code-cn:873:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 2.2,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:859:v1"
+          ]
+        },
+        {
+          "id": "D10",
+          "category": "D_named_contracts",
+          "query": "技术合同里限制对方在原技术基础上做新的研发或者限制使用改进成果，这种条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:850:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:10:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:10:v1",
+            "technology-contract-interpretation-2020:17:v1",
+            "civil-code-cn:864:v1",
+            "civil-code-cn:868:v1",
+            "civil-code-cn:885:v1",
+            "civil-code-cn:853:v1",
+            "technology-contract-interpretation-2020:11:v1",
+            "technology-contract-interpretation-2020:28:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 3.43,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:850:v1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exp 1 (Baseline-Dense)",
+      "desc": "纯稠密向量检索（模拟常规向量知识库基线）",
+      "flags": {
+        "enable_query_adapter": false,
+        "enable_router": false,
+        "enable_bm25": false,
+        "enable_dense": true,
+        "enable_graph": false,
+        "enable_graph_closure": false,
+        "enable_rerank": false,
+        "enable_pairing_protection": false,
+        "enable_prev_article_protection": false
+      },
+      "overall": {
+        "pool_recall": 0.9307,
+        "recall_5": 0.8393,
+        "recall_8": 0.9207,
+        "primary_recall_8": 0.86,
+        "mrr_8": 0.3537,
+        "ndcg_8": 0.6748,
+        "pair_hit_8": 0.88,
+        "effective_latency_ms": 1223.8208
+      },
+      "by_category": {
+        "A_exact_citation_terms": {
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.6667,
+          "ndcg_8": 0.8645,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 1267.7467
+        },
+        "B_colloquial_scenarios": {
+          "pool_recall": 1.0,
+          "recall_5": 0.9,
+          "recall_8": 0.95,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5167,
+          "ndcg_8": 0.7423,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 1211.974
+        },
+        "C_multi_hop_linkage": {
+          "pool_recall": 1.0,
+          "recall_5": 0.8571,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2738,
+          "ndcg_8": 0.7185,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 1271.7186
+        },
+        "D_named_contracts": {
+          "pool_recall": 0.8267,
+          "recall_5": 0.7483,
+          "recall_8": 0.8267,
+          "primary_recall_8": 0.65,
+          "mrr_8": 0.2343,
+          "ndcg_8": 0.5536,
+          "pair_hit_8": 0.7,
+          "effective_latency_ms": 1183.038
+        }
+      },
+      "per_query": [
+        {
+          "id": "A01",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第585条违约金过高的认定标准是什么？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "sale-contract-interpretation-2020:20:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-contract-general-interpretation-2023:62:v1",
+            "civil-code-contract-general-interpretation-2023:63:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1512.53,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A02",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第511条规定的约定不明兜底规则适用前提是什么？",
+          "gold_primary": [
+            "civil-code-cn:511:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:510:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:511:v1",
+            "civil-code-cn:510:v1",
+            "civil-code-contract-general-interpretation-2023:1:v1",
+            "civil-code-contract-general-interpretation-2023:11:v1",
+            "civil-code-cn:616:v1",
+            "civil-code-cn:466:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-cn:544:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1120.87,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A03",
+          "category": "A_exact_citation_terms",
+          "query": "不安抗辩权中，先履行一方中止履行后是否必须通知对方？对方不提供担保能否解除合同？",
+          "gold_primary": [
+            "civil-code-cn:528:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:527:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:527:v1",
+            "civil-code-cn:528:v1",
+            "civil-code-cn:526:v1",
+            "civil-code-cn:525:v1",
+            "civil-code-cn:614:v1",
+            "civil-code-cn:529:v1",
+            "civil-code-cn:578:v1",
+            "civil-code-contract-general-interpretation-2023:31:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1169.84,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B01",
+          "category": "B_colloquial_scenarios",
+          "query": "签了认购书交了定金，对方反悔不签正式合同怎么赔？",
+          "gold_primary": [
+            "civil-code-cn:495:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-contract-general-interpretation-2023:7:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:587:v1",
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:495:v1",
+            "civil-code-cn:586:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1110.49,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 0.75,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.48671147593342123,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-contract-general-interpretation-2023:7:v1"
+          ]
+        },
+        {
+          "id": "B02",
+          "category": "B_colloquial_scenarios",
+          "query": "没有签书面买卖合同，只有送货单和发票能证明合同成立吗？",
+          "gold_primary": [
+            "civil-code-cn:490:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:1:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:1:v1",
+            "sale-contract-interpretation-2020:5:v1",
+            "civil-code-contract-general-interpretation-2023:3:v1",
+            "civil-code-cn:490:v1",
+            "civil-code-cn:491:v1",
+            "civil-code-cn:469:v1",
+            "civil-code-cn:599:v1",
+            "civil-code-cn:623:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1216.29,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.631251450669265,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B03",
+          "category": "B_colloquial_scenarios",
+          "query": "网上签电子合同，平台只放了个勾选框或者弹窗，算尽到免责格式条款的提示说明义务吗？",
+          "gold_primary": [
+            "civil-code-cn:496:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:10:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-cn:497:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-cn:491:v1",
+            "civil-code-cn:480:v1",
+            "civil-code-contract-general-interpretation-2023:53:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1156.06,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B04",
+          "category": "B_colloquial_scenarios",
+          "query": "健身房办卡合同里的霸王条款写着会员受伤概不负责、因商家重大过失造成财产损失也不赔，这种免责格式条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:497:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:506:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:497:v1",
+            "civil-code-cn:506:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-contract-general-interpretation-2023:17:v1",
+            "civil-code-cn:153:v1",
+            "civil-code-cn:151:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1403.02,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B05",
+          "category": "B_colloquial_scenarios",
+          "query": "签完供货合同后政策突变导致原材料价格暴涨，按原价继续履约要亏惨，能找法院要求调价或者解约吗？",
+          "gold_primary": [
+            "civil-code-cn:533:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:32:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:32:v1",
+            "civil-code-cn:533:v1",
+            "construction-contract-interpretation-2026-2:9:v1",
+            "civil-code-cn:513:v1",
+            "civil-code-cn:590:v1",
+            "civil-code-cn:563:v1",
+            "civil-code-cn:585:v1",
+            "sale-contract-interpretation-2020:20:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1174.01,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C01",
+          "category": "C_multi_hop_linkage",
+          "query": "买卖合同因为违约解除后，守约方还能主张违约金吗？如果违约金定得太高法院怎么判断要不要调低？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1",
+            "civil-code-contract-general-interpretation-2023:52:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1472.86,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7807789774739649,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C02",
+          "category": "C_multi_hop_linkage",
+          "query": "租房合同被判无效或提前解除，承租人经房东同意花钱做的装修怎么处理？",
+          "gold_primary": [
+            "civil-code-cn:715:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:9:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:9:v1",
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:10:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:11:v1",
+            "civil-code-cn:715:v1",
+            "housing-rental-contract-interpretation-2020:12:v1",
+            "civil-code-contract-general-interpretation-2023:24:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1608.98,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.6862117550517421,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C03",
+          "category": "C_multi_hop_linkage",
+          "query": "违约造成的可得利益损失难以按常规利润或定期合同租金计算时，法院怎么综合酌定？",
+          "gold_primary": [
+            "civil-code-cn:584:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:62:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:62:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:63:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "sale-contract-interpretation-2020:22:v1",
+            "civil-code-cn:584:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-cn:585:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1173.65,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.6862117550517421,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C04",
+          "category": "C_multi_hop_linkage",
+          "query": "合同被认定无效后，财产怎么返还或折价补偿？已经付出去的钱能要资金占用费吗，按什么利率算？",
+          "gold_primary": [
+            "civil-code-cn:157:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-contract-general-interpretation-2023:25:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:25:v1",
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-cn:157:v1",
+            "housing-rental-contract-interpretation-2020:4:v1",
+            "civil-code-cn:987:v1",
+            "civil-code-cn:122:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-cn:985:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1153.48,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C05",
+          "category": "C_multi_hop_linkage",
+          "query": "合同约定定金，但如果双方都构成根本违约，或者一方只履行了部分合同，定金罚则还适用吗？",
+          "gold_primary": [
+            "civil-code-cn:587:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:68:v1",
+            "civil-code-cn:587:v1",
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-cn:586:v1",
+            "civil-code-cn:585:v1",
+            "civil-code-cn:592:v1",
+            "sale-contract-interpretation-2020:20:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1138.25,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.8213137146137828,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C06",
+          "category": "C_multi_hop_linkage",
+          "query": "法定代表人未经决议越权签约，或者公司员工超越职权对外签合同，合同对公司有效吗？",
+          "gold_primary": [
+            "civil-code-cn:504:v1",
+            "civil-code-cn:172:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:21:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:21:v1",
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:22:v1",
+            "civil-code-cn:504:v1",
+            "civil-code-cn:170:v1",
+            "civil-code-cn:61:v1",
+            "civil-code-contract-general-interpretation-2023:23:v1",
+            "civil-code-cn:172:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1195.42,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.6644417909461143,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C07",
+          "category": "C_multi_hop_linkage",
+          "query": "债务人怠于追讨到期债权，债权人直接起诉次债务人行使代位权应由哪个法院管辖？有仲裁协议还能起诉吗？要不要追加债务人为第三人？",
+          "gold_primary": [
+            "civil-code-cn:535:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:38:v1",
+            "civil-code-contract-general-interpretation-2023:39:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1",
+            "civil-code-cn:535:v1",
+            "civil-code-contract-general-interpretation-2023:40:v1",
+            "civil-code-contract-general-interpretation-2023:44:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1159.39,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.6327049573007312,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D01",
+          "category": "D_named_contracts",
+          "query": "建设工程价款优先受偿权最长多久行使？利息和停窝工损失算吗？",
+          "gold_primary": [
+            "civil-code-cn:807:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:17:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:17:v1",
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2026-2:21:v1",
+            "construction-contract-interpretation-2020-1:35:v1",
+            "construction-contract-interpretation-2020-1:42:v1",
+            "civil-code-cn:807:v1",
+            "construction-contract-interpretation-2020-1:38:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1174.04,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.14285714285714285,
+          "ndcg_8": 0.6863656220351223,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D02",
+          "category": "D_named_contracts",
+          "query": "发包人没经过竣工验收就擅自使用房屋，发现质量问题还能找施工方吗？",
+          "gold_primary": [
+            "civil-code-cn:799:v1",
+            "civil-code-cn:802:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:14:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:14:v1",
+            "civil-code-cn:799:v1",
+            "construction-contract-interpretation-2020-1:9:v1",
+            "construction-contract-interpretation-2026-2:16:v1",
+            "civil-code-cn:801:v1",
+            "civil-code-cn:793:v1",
+            "construction-contract-interpretation-2020-1:13:v1",
+            "construction-contract-interpretation-2020-1:18:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1165.03,
+          "pool_recall": 0.6666666666666666,
+          "recall_5": 0.6666666666666666,
+          "recall_8": 0.6666666666666666,
+          "primary_recall_8": 0.5,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.5364180057596336,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-cn:802:v1"
+          ]
+        },
+        {
+          "id": "D03",
+          "category": "D_named_contracts",
+          "query": "挂靠借用建筑企业资质签的施工合同有效吗？出借资质方收管理费法院支持吗？发包人不知情时挂靠人能直接找发包人要工程款吗？",
+          "gold_primary": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:1:v1",
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2026-2:4:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2026-2:4:v1",
+            "construction-contract-interpretation-2026-2:7:v1",
+            "construction-contract-interpretation-2020-1:7:v1",
+            "construction-contract-interpretation-2026-2:5:v1",
+            "construction-contract-interpretation-2020-1:1:v1",
+            "construction-contract-interpretation-2026-2:6:v1",
+            "construction-contract-interpretation-2020-1:43:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1168.47,
+          "pool_recall": 0.6,
+          "recall_5": 0.4,
+          "recall_8": 0.6,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.3199734281511794,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1"
+          ]
+        },
+        {
+          "id": "D04",
+          "category": "D_named_contracts",
+          "query": "房东把同一套房租给两个租客，都签了有效合同，谁有权入住？",
+          "gold_primary": [
+            "civil-code-cn:708:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:5:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:5:v1",
+            "sale-contract-interpretation-2020:6:v1",
+            "housing-rental-contract-interpretation-2020:14:v1",
+            "sale-contract-interpretation-2020:7:v1",
+            "civil-code-cn:726:v1",
+            "civil-code-contract-general-interpretation-2023:50:v1",
+            "civil-code-cn:734:v1",
+            "civil-code-cn:728:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1133.93,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:708:v1"
+          ]
+        },
+        {
+          "id": "D05",
+          "category": "D_named_contracts",
+          "query": "租期还没到房东把房子卖给别人了，新房东能赶租客走吗？如果租房前房子已经抵押了呢？",
+          "gold_primary": [
+            "civil-code-cn:725:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:405:v1",
+            "housing-rental-contract-interpretation-2020:14:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:14:v1",
+            "housing-rental-contract-interpretation-2020:15:v1",
+            "civil-code-cn:725:v1",
+            "civil-code-cn:726:v1",
+            "civil-code-cn:728:v1",
+            "civil-code-cn:723:v1",
+            "civil-code-cn:727:v1",
+            "civil-code-cn:405:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1126.99,
+          "pool_recall": 1.0,
+          "recall_5": 0.6666666666666666,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.6815571904488514,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D06",
+          "category": "D_named_contracts",
+          "query": "买卖合同约定所有权保留，买受人已经付了八成货款后违约没付尾款，出卖人还能主张取回设备吗？",
+          "gold_primary": [
+            "civil-code-cn:642:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:641:v1",
+            "sale-contract-interpretation-2020:26:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:26:v1",
+            "civil-code-cn:642:v1",
+            "civil-code-cn:641:v1",
+            "civil-code-cn:643:v1",
+            "sale-contract-interpretation-2020:25:v1",
+            "sale-contract-interpretation-2020:28:v1",
+            "civil-code-cn:634:v1",
+            "civil-code-cn:758:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1180.19,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.8213137146137828,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D07",
+          "category": "D_named_contracts",
+          "query": "买卖合同没有约定质量检验期限，买受人收到货超过两年才提出质量有问题，还能索赔吗？",
+          "gold_primary": [
+            "civil-code-cn:621:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:12:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:14:v1",
+            "sale-contract-interpretation-2020:12:v1",
+            "civil-code-cn:621:v1",
+            "civil-code-cn:620:v1",
+            "civil-code-cn:622:v1",
+            "civil-code-cn:623:v1",
+            "sale-contract-interpretation-2020:13:v1",
+            "civil-code-cn:831:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1120.32,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.58688267143572,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D08",
+          "category": "D_named_contracts",
+          "query": "承租人把自有设备卖给融资租赁公司再租回来，算不算融资租赁？",
+          "gold_primary": [
+            "civil-code-cn:735:v1"
+          ],
+          "gold_supporting": [
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "financial-leasing-contract-interpretation-2020:2:v1"
+          ],
+          "retrieved_top8": [
+            "financial-leasing-contract-interpretation-2020:2:v1",
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "civil-code-cn:735:v1",
+            "civil-code-cn:753:v1",
+            "civil-code-cn:745:v1",
+            "civil-code-cn:737:v1",
+            "civil-code-cn:744:v1",
+            "civil-code-cn:739:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1183.31,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D09",
+          "category": "D_named_contracts",
+          "query": "技术开发合同里当事人没条件独立实施专利，可以许可给别人用吗？",
+          "gold_primary": [
+            "civil-code-cn:859:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:21:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:21:v1",
+            "civil-code-cn:867:v1",
+            "technology-contract-interpretation-2020:20:v1",
+            "civil-code-cn:864:v1",
+            "technology-contract-interpretation-2020:27:v1",
+            "technology-contract-interpretation-2020:25:v1",
+            "civil-code-cn:862:v1",
+            "technology-contract-interpretation-2020:29:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1425.52,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:859:v1"
+          ]
+        },
+        {
+          "id": "D10",
+          "category": "D_named_contracts",
+          "query": "技术合同里限制对方在原技术基础上做新的研发或者限制使用改进成果，这种条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:850:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:10:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:10:v1",
+            "civil-code-cn:875:v1",
+            "technology-contract-interpretation-2020:20:v1",
+            "civil-code-cn:864:v1",
+            "civil-code-cn:850:v1",
+            "technology-contract-interpretation-2020:11:v1",
+            "technology-contract-interpretation-2020:17:v1",
+            "technology-contract-interpretation-2020:12:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1152.58,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2,
+          "ndcg_8": 0.5950427489208391,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        }
+      ]
+    },
+    {
+      "name": "Exp 2 (Hybrid-RRF)",
+      "desc": "Stage 0 条号/合同路由 + BM25 + Dense + RRF 融合",
+      "flags": {
+        "enable_query_adapter": false,
+        "enable_router": true,
+        "enable_bm25": true,
+        "enable_dense": true,
+        "enable_graph": false,
+        "enable_graph_closure": false,
+        "enable_rerank": false,
+        "enable_pairing_protection": false,
+        "enable_prev_article_protection": false
+      },
+      "overall": {
+        "pool_recall": 0.862,
+        "recall_5": 0.7127,
+        "recall_8": 0.816,
+        "primary_recall_8": 0.72,
+        "mrr_8": 0.2828,
+        "ndcg_8": 0.5779,
+        "pair_hit_8": 0.68,
+        "effective_latency_ms": 1227.3944
+      },
+      "by_category": {
+        "A_exact_citation_terms": {
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 0.9816,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 1274.96
+        },
+        "B_colloquial_scenarios": {
+          "pool_recall": 0.9,
+          "recall_5": 0.65,
+          "recall_8": 0.85,
+          "primary_recall_8": 0.8,
+          "mrr_8": 0.1686,
+          "ndcg_8": 0.4974,
+          "pair_hit_8": 0.8,
+          "effective_latency_ms": 1214.942
+        },
+        "C_multi_hop_linkage": {
+          "pool_recall": 1.0,
+          "recall_5": 0.8214,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2704,
+          "ndcg_8": 0.69,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 1275.0043
+        },
+        "D_named_contracts": {
+          "pool_recall": 0.705,
+          "recall_5": 0.5817,
+          "recall_8": 0.615,
+          "primary_recall_8": 0.4,
+          "mrr_8": 0.1333,
+          "ndcg_8": 0.4187,
+          "pair_hit_8": 0.3,
+          "effective_latency_ms": 1186.024
+        }
+      },
+      "per_query": [
+        {
+          "id": "A01",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第585条违约金过高的认定标准是什么？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-contract-general-interpretation-2023:55:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1526.49,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A02",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第511条规定的约定不明兜底规则适用前提是什么？",
+          "gold_primary": [
+            "civil-code-cn:511:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:510:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:511:v1",
+            "civil-code-cn:616:v1",
+            "civil-code-cn:626:v1",
+            "civil-code-cn:510:v1",
+            "civil-code-cn:108:v1",
+            "civil-code-contract-general-interpretation-2023:1:v1",
+            "civil-code-cn:193:v1",
+            "civil-code-contract-general-interpretation-2023:11:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1125.18,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 0.944847956559586,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A03",
+          "category": "A_exact_citation_terms",
+          "query": "不安抗辩权中，先履行一方中止履行后是否必须通知对方？对方不提供担保能否解除合同？",
+          "gold_primary": [
+            "civil-code-cn:528:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:527:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:528:v1",
+            "civil-code-cn:527:v1",
+            "civil-code-cn:526:v1",
+            "civil-code-cn:529:v1",
+            "civil-code-cn:563:v1",
+            "civil-code-cn:565:v1",
+            "civil-code-contract-general-interpretation-2023:31:v1",
+            "civil-code-cn:806:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1173.21,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B01",
+          "category": "B_colloquial_scenarios",
+          "query": "签了认购书交了定金，对方反悔不签正式合同怎么赔？",
+          "gold_primary": [
+            "civil-code-cn:495:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-contract-general-interpretation-2023:7:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:587:v1",
+            "civil-code-cn:586:v1",
+            "civil-code-cn:495:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1",
+            "civil-code-cn:788:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1112.47,
+          "pool_recall": 1.0,
+          "recall_5": 0.25,
+          "recall_8": 0.75,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.4344018442808162,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-contract-general-interpretation-2023:7:v1"
+          ]
+        },
+        {
+          "id": "B02",
+          "category": "B_colloquial_scenarios",
+          "query": "没有签书面买卖合同，只有送货单和发票能证明合同成立吗？",
+          "gold_primary": [
+            "civil-code-cn:490:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:1:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:1:v1",
+            "sale-contract-interpretation-2020:5:v1",
+            "civil-code-contract-general-interpretation-2023:4:v1",
+            "civil-code-cn:623:v1",
+            "sale-contract-interpretation-2020:32:v1",
+            "civil-code-cn:685:v1",
+            "civil-code-contract-general-interpretation-2023:3:v1",
+            "sale-contract-interpretation-2020:4:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1215.89,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:490:v1"
+          ]
+        },
+        {
+          "id": "B03",
+          "category": "B_colloquial_scenarios",
+          "query": "网上签电子合同，平台只放了个勾选框或者弹窗，算尽到免责格式条款的提示说明义务吗？",
+          "gold_primary": [
+            "civil-code-cn:496:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:10:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-cn:497:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-cn:512:v1",
+            "civil-code-cn:491:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1159.05,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.631251450669265,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B04",
+          "category": "B_colloquial_scenarios",
+          "query": "健身房办卡合同里的霸王条款写着会员受伤概不负责、因商家重大过失造成财产损失也不赔，这种免责格式条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:497:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:506:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:506:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "civil-code-cn:497:v1",
+            "civil-code-cn:1240:v1",
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-cn:43:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1408.4,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2,
+          "ndcg_8": 0.5950427489208391,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B05",
+          "category": "B_colloquial_scenarios",
+          "query": "签完供货合同后政策突变导致原材料价格暴涨，按原价继续履约要亏惨，能找法院要求调价或者解约吗？",
+          "gold_primary": [
+            "civil-code-cn:533:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:32:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:32:v1",
+            "civil-code-cn:513:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-cn:533:v1",
+            "construction-contract-interpretation-2026-2:9:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1178.9,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.14285714285714285,
+          "ndcg_8": 0.5508231047523733,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C01",
+          "category": "C_multi_hop_linkage",
+          "query": "买卖合同因为违约解除后，守约方还能主张违约金吗？如果违约金定得太高法院怎么判断要不要调低？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1",
+            "sale-contract-interpretation-2020:23:v1",
+            "civil-code-cn:585:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1476.63,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.125,
+          "ndcg_8": 0.6498099547951444,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C02",
+          "category": "C_multi_hop_linkage",
+          "query": "租房合同被判无效或提前解除，承租人经房东同意花钱做的装修怎么处理？",
+          "gold_primary": [
+            "civil-code-cn:715:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:9:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:9:v1",
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:10:v1",
+            "housing-rental-contract-interpretation-2020:11:v1",
+            "housing-rental-contract-interpretation-2020:12:v1",
+            "civil-code-cn:715:v1",
+            "civil-code-cn:755:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1611.79,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.14285714285714285,
+          "ndcg_8": 0.6863656220351223,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C03",
+          "category": "C_multi_hop_linkage",
+          "query": "违约造成的可得利益损失难以按常规利润或定期合同租金计算时，法院怎么综合酌定？",
+          "gold_primary": [
+            "civil-code-cn:584:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:62:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:62:v1",
+            "civil-code-contract-general-interpretation-2023:63:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1",
+            "sale-contract-interpretation-2020:22:v1",
+            "civil-code-cn:584:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1172.57,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.125,
+          "ndcg_8": 0.6307144878079468,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C04",
+          "category": "C_multi_hop_linkage",
+          "query": "合同被认定无效后，财产怎么返还或折价补偿？已经付出去的钱能要资金占用费吗，按什么利率算？",
+          "gold_primary": [
+            "civil-code-cn:157:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-contract-general-interpretation-2023:25:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:25:v1",
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-cn:157:v1",
+            "technology-contract-interpretation-2020:11:v1",
+            "construction-contract-interpretation-2020-1:24:v1",
+            "civil-code-cn:760:v1",
+            "civil-code-cn:1054:v1",
+            "construction-contract-interpretation-2026-2:14:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1157.73,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C05",
+          "category": "C_multi_hop_linkage",
+          "query": "合同约定定金，但如果双方都构成根本违约，或者一方只履行了部分合同，定金罚则还适用吗？",
+          "gold_primary": [
+            "civil-code-cn:587:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:68:v1",
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:587:v1",
+            "civil-code-cn:586:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-cn:585:v1",
+            "sale-contract-interpretation-2020:20:v1",
+            "financial-leasing-contract-interpretation-2020:1:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1141.8,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C06",
+          "category": "C_multi_hop_linkage",
+          "query": "法定代表人未经决议越权签约，或者公司员工超越职权对外签合同，合同对公司有效吗？",
+          "gold_primary": [
+            "civil-code-cn:504:v1",
+            "civil-code-cn:172:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:21:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:21:v1",
+            "civil-code-cn:504:v1",
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:22:v1",
+            "civil-code-cn:61:v1",
+            "civil-code-cn:172:v1",
+            "civil-code-cn:62:v1",
+            "civil-code-cn:85:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1199.4,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7661092141461463,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C07",
+          "category": "C_multi_hop_linkage",
+          "query": "债务人怠于追讨到期债权，债权人直接起诉次债务人行使代位权应由哪个法院管辖？有仲裁协议还能起诉吗？要不要追加债务人为第三人？",
+          "gold_primary": [
+            "civil-code-cn:535:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:39:v1",
+            "civil-code-contract-general-interpretation-2023:38:v1",
+            "civil-code-cn:535:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:40:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1",
+            "civil-code-contract-general-interpretation-2023:33:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1165.11,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.5811248313722638,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D01",
+          "category": "D_named_contracts",
+          "query": "建设工程价款优先受偿权最长多久行使？利息和停窝工损失算吗？",
+          "gold_primary": [
+            "civil-code-cn:807:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:17:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:21:v1",
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2026-2:17:v1",
+            "construction-contract-interpretation-2020-1:42:v1",
+            "construction-contract-interpretation-2020-1:27:v1",
+            "construction-contract-interpretation-2026-2:18:v1",
+            "construction-contract-interpretation-2020-1:36:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1176.18,
+          "pool_recall": 0.75,
+          "recall_5": 0.75,
+          "recall_8": 0.75,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.4232448892278954,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:807:v1"
+          ]
+        },
+        {
+          "id": "D02",
+          "category": "D_named_contracts",
+          "query": "发包人没经过竣工验收就擅自使用房屋，发现质量问题还能找施工方吗？",
+          "gold_primary": [
+            "civil-code-cn:799:v1",
+            "civil-code-cn:802:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:14:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:14:v1",
+            "construction-contract-interpretation-2020-1:9:v1",
+            "construction-contract-interpretation-2026-2:16:v1",
+            "civil-code-cn:801:v1",
+            "construction-contract-interpretation-2020-1:12:v1",
+            "construction-contract-interpretation-2020-1:17:v1",
+            "construction-contract-interpretation-2020-1:15:v1",
+            "civil-code-cn:806:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1168.14,
+          "pool_recall": 0.3333333333333333,
+          "recall_5": 0.3333333333333333,
+          "recall_8": 0.3333333333333333,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.18543279769614657,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:799:v1",
+            "civil-code-cn:802:v1"
+          ]
+        },
+        {
+          "id": "D03",
+          "category": "D_named_contracts",
+          "query": "挂靠借用建筑企业资质签的施工合同有效吗？出借资质方收管理费法院支持吗？发包人不知情时挂靠人能直接找发包人要工程款吗？",
+          "gold_primary": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:1:v1",
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2026-2:4:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2026-2:4:v1",
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2020-1:7:v1",
+            "construction-contract-interpretation-2026-2:7:v1",
+            "construction-contract-interpretation-2026-2:5:v1",
+            "construction-contract-interpretation-2026-2:6:v1",
+            "construction-contract-interpretation-2020-1:43:v1",
+            "construction-contract-interpretation-2020-1:3:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1173.94,
+          "pool_recall": 0.8,
+          "recall_5": 0.4,
+          "recall_8": 0.4,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.26261611549809705,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1",
+            "construction-contract-interpretation-2020-1:1:v1"
+          ]
+        },
+        {
+          "id": "D04",
+          "category": "D_named_contracts",
+          "query": "房东把同一套房租给两个租客，都签了有效合同，谁有权入住？",
+          "gold_primary": [
+            "civil-code-cn:708:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:5:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:5:v1",
+            "sale-contract-interpretation-2020:6:v1",
+            "housing-rental-contract-interpretation-2020:14:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1",
+            "civil-code-contract-general-interpretation-2023:44:v1",
+            "civil-code-contract-general-interpretation-2023:50:v1",
+            "housing-rental-contract-interpretation-2020:15:v1",
+            "housing-rental-contract-interpretation-2020:13:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1137.16,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:708:v1"
+          ]
+        },
+        {
+          "id": "D05",
+          "category": "D_named_contracts",
+          "query": "租期还没到房东把房子卖给别人了，新房东能赶租客走吗？如果租房前房子已经抵押了呢？",
+          "gold_primary": [
+            "civil-code-cn:725:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:405:v1",
+            "housing-rental-contract-interpretation-2020:14:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:405:v1",
+            "civil-code-cn:404:v1",
+            "civil-code-cn:406:v1",
+            "housing-rental-contract-interpretation-2020:14:v1",
+            "housing-rental-contract-interpretation-2020:15:v1",
+            "civil-code-cn:725:v1",
+            "housing-rental-contract-interpretation-2020:5:v1",
+            "civil-code-cn:726:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1131.34,
+          "pool_recall": 1.0,
+          "recall_5": 0.6666666666666666,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.6050207262025343,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D06",
+          "category": "D_named_contracts",
+          "query": "买卖合同约定所有权保留，买受人已经付了八成货款后违约没付尾款，出卖人还能主张取回设备吗？",
+          "gold_primary": [
+            "civil-code-cn:642:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:641:v1",
+            "sale-contract-interpretation-2020:26:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:26:v1",
+            "sale-contract-interpretation-2020:25:v1",
+            "civil-code-cn:642:v1",
+            "civil-code-cn:643:v1",
+            "sale-contract-interpretation-2020:3:v1",
+            "sale-contract-interpretation-2020:31:v1",
+            "sale-contract-interpretation-2020:18:v1",
+            "sale-contract-interpretation-2020:28:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1184.56,
+          "pool_recall": 0.6666666666666666,
+          "recall_5": 0.6666666666666666,
+          "recall_8": 0.6666666666666666,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.6051906348295047,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-cn:641:v1"
+          ]
+        },
+        {
+          "id": "D07",
+          "category": "D_named_contracts",
+          "query": "买卖合同没有约定质量检验期限，买受人收到货超过两年才提出质量有问题，还能索赔吗？",
+          "gold_primary": [
+            "civil-code-cn:621:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:12:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:14:v1",
+            "civil-code-cn:621:v1",
+            "sale-contract-interpretation-2020:16:v1",
+            "civil-code-cn:620:v1",
+            "sale-contract-interpretation-2020:13:v1",
+            "civil-code-cn:622:v1",
+            "civil-code-cn:623:v1",
+            "sale-contract-interpretation-2020:24:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1124.49,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.52129602861432,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "sale-contract-interpretation-2020:12:v1"
+          ]
+        },
+        {
+          "id": "D08",
+          "category": "D_named_contracts",
+          "query": "承租人把自有设备卖给融资租赁公司再租回来，算不算融资租赁？",
+          "gold_primary": [
+            "civil-code-cn:735:v1"
+          ],
+          "gold_supporting": [
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "financial-leasing-contract-interpretation-2020:2:v1"
+          ],
+          "retrieved_top8": [
+            "financial-leasing-contract-interpretation-2020:2:v1",
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "civil-code-cn:735:v1",
+            "civil-code-cn:744:v1",
+            "civil-code-cn:739:v1",
+            "civil-code-cn:758:v1",
+            "financial-leasing-contract-interpretation-2020:14:v1",
+            "financial-leasing-contract-interpretation-2020:13:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1185.97,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D09",
+          "category": "D_named_contracts",
+          "query": "技术开发合同里当事人没条件独立实施专利，可以许可给别人用吗？",
+          "gold_primary": [
+            "civil-code-cn:859:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:21:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:21:v1",
+            "technology-contract-interpretation-2020:27:v1",
+            "technology-contract-interpretation-2020:25:v1",
+            "civil-code-cn:867:v1",
+            "technology-contract-interpretation-2020:20:v1",
+            "technology-contract-interpretation-2020:28:v1",
+            "civil-code-cn:866:v1",
+            "civil-code-cn:872:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1422.18,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:859:v1"
+          ]
+        },
+        {
+          "id": "D10",
+          "category": "D_named_contracts",
+          "query": "技术合同里限制对方在原技术基础上做新的研发或者限制使用改进成果，这种条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:850:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:10:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:10:v1",
+            "technology-contract-interpretation-2020:17:v1",
+            "technology-contract-interpretation-2020:11:v1",
+            "civil-code-cn:864:v1",
+            "civil-code-cn:885:v1",
+            "civil-code-cn:861:v1",
+            "civil-code-cn:844:v1",
+            "technology-contract-interpretation-2020:4:v1"
+          ],
+          "pool_count": 12,
+          "pairing_events": [],
+          "effective_latency_ms": 1156.28,
+          "pool_recall": 0.5,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:850:v1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exp 3 (+Graph)",
+      "desc": "Hybrid-RRF + 双向 1-Hop 图谱扩展 + 2-Hop 自引闭合",
+      "flags": {
+        "enable_query_adapter": false,
+        "enable_router": true,
+        "enable_bm25": true,
+        "enable_dense": true,
+        "enable_graph": true,
+        "enable_graph_closure": true,
+        "enable_rerank": false,
+        "enable_pairing_protection": false,
+        "enable_prev_article_protection": false
+      },
+      "overall": {
+        "pool_recall": 1.0,
+        "recall_5": 0.7127,
+        "recall_8": 0.816,
+        "primary_recall_8": 0.72,
+        "mrr_8": 0.2828,
+        "ndcg_8": 0.5779,
+        "pair_hit_8": 0.68,
+        "effective_latency_ms": 1227.5112
+      },
+      "by_category": {
+        "A_exact_citation_terms": {
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 0.9816,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 1271.5267
+        },
+        "B_colloquial_scenarios": {
+          "pool_recall": 1.0,
+          "recall_5": 0.65,
+          "recall_8": 0.85,
+          "primary_recall_8": 0.8,
+          "mrr_8": 0.1686,
+          "ndcg_8": 0.4974,
+          "pair_hit_8": 0.8,
+          "effective_latency_ms": 1214.818
+        },
+        "C_multi_hop_linkage": {
+          "pool_recall": 1.0,
+          "recall_5": 0.8214,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2704,
+          "ndcg_8": 0.69,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 1274.9271
+        },
+        "D_named_contracts": {
+          "pool_recall": 1.0,
+          "recall_5": 0.5817,
+          "recall_8": 0.615,
+          "primary_recall_8": 0.4,
+          "mrr_8": 0.1333,
+          "ndcg_8": 0.4187,
+          "pair_hit_8": 0.3,
+          "effective_latency_ms": 1187.462
+        }
+      },
+      "per_query": [
+        {
+          "id": "A01",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第585条违约金过高的认定标准是什么？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-contract-general-interpretation-2023:55:v1"
+          ],
+          "pool_count": 16,
+          "pairing_events": [],
+          "effective_latency_ms": 1515.72,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A02",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第511条规定的约定不明兜底规则适用前提是什么？",
+          "gold_primary": [
+            "civil-code-cn:511:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:510:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:511:v1",
+            "civil-code-cn:616:v1",
+            "civil-code-cn:626:v1",
+            "civil-code-cn:510:v1",
+            "civil-code-cn:108:v1",
+            "civil-code-contract-general-interpretation-2023:1:v1",
+            "civil-code-cn:193:v1",
+            "civil-code-contract-general-interpretation-2023:11:v1"
+          ],
+          "pool_count": 19,
+          "pairing_events": [],
+          "effective_latency_ms": 1125.32,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 0.944847956559586,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A03",
+          "category": "A_exact_citation_terms",
+          "query": "不安抗辩权中，先履行一方中止履行后是否必须通知对方？对方不提供担保能否解除合同？",
+          "gold_primary": [
+            "civil-code-cn:528:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:527:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:528:v1",
+            "civil-code-cn:527:v1",
+            "civil-code-cn:526:v1",
+            "civil-code-cn:529:v1",
+            "civil-code-cn:563:v1",
+            "civil-code-cn:565:v1",
+            "civil-code-contract-general-interpretation-2023:31:v1",
+            "civil-code-cn:806:v1"
+          ],
+          "pool_count": 16,
+          "pairing_events": [],
+          "effective_latency_ms": 1173.54,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B01",
+          "category": "B_colloquial_scenarios",
+          "query": "签了认购书交了定金，对方反悔不签正式合同怎么赔？",
+          "gold_primary": [
+            "civil-code-cn:495:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-contract-general-interpretation-2023:7:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:587:v1",
+            "civil-code-cn:586:v1",
+            "civil-code-cn:495:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1",
+            "civil-code-cn:788:v1"
+          ],
+          "pool_count": 15,
+          "pairing_events": [],
+          "effective_latency_ms": 1112.71,
+          "pool_recall": 1.0,
+          "recall_5": 0.25,
+          "recall_8": 0.75,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.4344018442808162,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-contract-general-interpretation-2023:7:v1"
+          ]
+        },
+        {
+          "id": "B02",
+          "category": "B_colloquial_scenarios",
+          "query": "没有签书面买卖合同，只有送货单和发票能证明合同成立吗？",
+          "gold_primary": [
+            "civil-code-cn:490:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:1:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:1:v1",
+            "sale-contract-interpretation-2020:5:v1",
+            "civil-code-contract-general-interpretation-2023:4:v1",
+            "civil-code-cn:623:v1",
+            "sale-contract-interpretation-2020:32:v1",
+            "civil-code-cn:685:v1",
+            "civil-code-contract-general-interpretation-2023:3:v1",
+            "sale-contract-interpretation-2020:4:v1"
+          ],
+          "pool_count": 27,
+          "pairing_events": [],
+          "effective_latency_ms": 1215.72,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:490:v1"
+          ]
+        },
+        {
+          "id": "B03",
+          "category": "B_colloquial_scenarios",
+          "query": "网上签电子合同，平台只放了个勾选框或者弹窗，算尽到免责格式条款的提示说明义务吗？",
+          "gold_primary": [
+            "civil-code-cn:496:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:10:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-cn:497:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-cn:512:v1",
+            "civil-code-cn:491:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [],
+          "effective_latency_ms": 1158.77,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.631251450669265,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B04",
+          "category": "B_colloquial_scenarios",
+          "query": "健身房办卡合同里的霸王条款写着会员受伤概不负责、因商家重大过失造成财产损失也不赔，这种免责格式条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:497:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:506:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:506:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "civil-code-cn:497:v1",
+            "civil-code-cn:1240:v1",
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-cn:43:v1"
+          ],
+          "pool_count": 13,
+          "pairing_events": [],
+          "effective_latency_ms": 1407.79,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2,
+          "ndcg_8": 0.5950427489208391,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B05",
+          "category": "B_colloquial_scenarios",
+          "query": "签完供货合同后政策突变导致原材料价格暴涨，按原价继续履约要亏惨，能找法院要求调价或者解约吗？",
+          "gold_primary": [
+            "civil-code-cn:533:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:32:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:32:v1",
+            "civil-code-cn:513:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-cn:533:v1",
+            "construction-contract-interpretation-2026-2:9:v1"
+          ],
+          "pool_count": 22,
+          "pairing_events": [],
+          "effective_latency_ms": 1179.1,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.14285714285714285,
+          "ndcg_8": 0.5508231047523733,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C01",
+          "category": "C_multi_hop_linkage",
+          "query": "买卖合同因为违约解除后，守约方还能主张违约金吗？如果违约金定得太高法院怎么判断要不要调低？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1",
+            "sale-contract-interpretation-2020:23:v1",
+            "civil-code-cn:585:v1"
+          ],
+          "pool_count": 25,
+          "pairing_events": [],
+          "effective_latency_ms": 1476.6,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.125,
+          "ndcg_8": 0.6498099547951444,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C02",
+          "category": "C_multi_hop_linkage",
+          "query": "租房合同被判无效或提前解除，承租人经房东同意花钱做的装修怎么处理？",
+          "gold_primary": [
+            "civil-code-cn:715:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:9:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:9:v1",
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:10:v1",
+            "housing-rental-contract-interpretation-2020:11:v1",
+            "housing-rental-contract-interpretation-2020:12:v1",
+            "civil-code-cn:715:v1",
+            "civil-code-cn:755:v1"
+          ],
+          "pool_count": 19,
+          "pairing_events": [],
+          "effective_latency_ms": 1611.46,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.14285714285714285,
+          "ndcg_8": 0.6863656220351223,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C03",
+          "category": "C_multi_hop_linkage",
+          "query": "违约造成的可得利益损失难以按常规利润或定期合同租金计算时，法院怎么综合酌定？",
+          "gold_primary": [
+            "civil-code-cn:584:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:62:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:62:v1",
+            "civil-code-contract-general-interpretation-2023:63:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1",
+            "sale-contract-interpretation-2020:22:v1",
+            "civil-code-cn:584:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [],
+          "effective_latency_ms": 1173.43,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.125,
+          "ndcg_8": 0.6307144878079468,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C04",
+          "category": "C_multi_hop_linkage",
+          "query": "合同被认定无效后，财产怎么返还或折价补偿？已经付出去的钱能要资金占用费吗，按什么利率算？",
+          "gold_primary": [
+            "civil-code-cn:157:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-contract-general-interpretation-2023:25:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:25:v1",
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-cn:157:v1",
+            "technology-contract-interpretation-2020:11:v1",
+            "construction-contract-interpretation-2020-1:24:v1",
+            "civil-code-cn:760:v1",
+            "civil-code-cn:1054:v1",
+            "construction-contract-interpretation-2026-2:14:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [],
+          "effective_latency_ms": 1157.67,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C05",
+          "category": "C_multi_hop_linkage",
+          "query": "合同约定定金，但如果双方都构成根本违约，或者一方只履行了部分合同，定金罚则还适用吗？",
+          "gold_primary": [
+            "civil-code-cn:587:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:68:v1",
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:587:v1",
+            "civil-code-cn:586:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-cn:585:v1",
+            "sale-contract-interpretation-2020:20:v1",
+            "financial-leasing-contract-interpretation-2020:1:v1"
+          ],
+          "pool_count": 17,
+          "pairing_events": [],
+          "effective_latency_ms": 1141.49,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C06",
+          "category": "C_multi_hop_linkage",
+          "query": "法定代表人未经决议越权签约，或者公司员工超越职权对外签合同，合同对公司有效吗？",
+          "gold_primary": [
+            "civil-code-cn:504:v1",
+            "civil-code-cn:172:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:21:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:21:v1",
+            "civil-code-cn:504:v1",
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:22:v1",
+            "civil-code-cn:61:v1",
+            "civil-code-cn:172:v1",
+            "civil-code-cn:62:v1",
+            "civil-code-cn:85:v1"
+          ],
+          "pool_count": 19,
+          "pairing_events": [],
+          "effective_latency_ms": 1199.16,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7661092141461463,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C07",
+          "category": "C_multi_hop_linkage",
+          "query": "债务人怠于追讨到期债权，债权人直接起诉次债务人行使代位权应由哪个法院管辖？有仲裁协议还能起诉吗？要不要追加债务人为第三人？",
+          "gold_primary": [
+            "civil-code-cn:535:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:39:v1",
+            "civil-code-contract-general-interpretation-2023:38:v1",
+            "civil-code-cn:535:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:40:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1",
+            "civil-code-contract-general-interpretation-2023:33:v1"
+          ],
+          "pool_count": 17,
+          "pairing_events": [],
+          "effective_latency_ms": 1164.68,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.5811248313722638,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D01",
+          "category": "D_named_contracts",
+          "query": "建设工程价款优先受偿权最长多久行使？利息和停窝工损失算吗？",
+          "gold_primary": [
+            "civil-code-cn:807:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:17:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:21:v1",
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2026-2:17:v1",
+            "construction-contract-interpretation-2020-1:42:v1",
+            "construction-contract-interpretation-2020-1:27:v1",
+            "construction-contract-interpretation-2026-2:18:v1",
+            "construction-contract-interpretation-2020-1:36:v1"
+          ],
+          "pool_count": 16,
+          "pairing_events": [],
+          "effective_latency_ms": 1175.82,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 0.75,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.4232448892278954,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:807:v1"
+          ]
+        },
+        {
+          "id": "D02",
+          "category": "D_named_contracts",
+          "query": "发包人没经过竣工验收就擅自使用房屋，发现质量问题还能找施工方吗？",
+          "gold_primary": [
+            "civil-code-cn:799:v1",
+            "civil-code-cn:802:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:14:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:14:v1",
+            "construction-contract-interpretation-2020-1:9:v1",
+            "construction-contract-interpretation-2026-2:16:v1",
+            "civil-code-cn:801:v1",
+            "construction-contract-interpretation-2020-1:12:v1",
+            "construction-contract-interpretation-2020-1:17:v1",
+            "construction-contract-interpretation-2020-1:15:v1",
+            "civil-code-cn:806:v1"
+          ],
+          "pool_count": 21,
+          "pairing_events": [],
+          "effective_latency_ms": 1167.9,
+          "pool_recall": 1.0,
+          "recall_5": 0.3333333333333333,
+          "recall_8": 0.3333333333333333,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.18543279769614657,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:799:v1",
+            "civil-code-cn:802:v1"
+          ]
+        },
+        {
+          "id": "D03",
+          "category": "D_named_contracts",
+          "query": "挂靠借用建筑企业资质签的施工合同有效吗？出借资质方收管理费法院支持吗？发包人不知情时挂靠人能直接找发包人要工程款吗？",
+          "gold_primary": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:1:v1",
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2026-2:4:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2026-2:4:v1",
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2020-1:7:v1",
+            "construction-contract-interpretation-2026-2:7:v1",
+            "construction-contract-interpretation-2026-2:5:v1",
+            "construction-contract-interpretation-2026-2:6:v1",
+            "construction-contract-interpretation-2020-1:43:v1",
+            "construction-contract-interpretation-2020-1:3:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [],
+          "effective_latency_ms": 1173.68,
+          "pool_recall": 1.0,
+          "recall_5": 0.4,
+          "recall_8": 0.4,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.26261611549809705,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1",
+            "construction-contract-interpretation-2020-1:1:v1"
+          ]
+        },
+        {
+          "id": "D04",
+          "category": "D_named_contracts",
+          "query": "房东把同一套房租给两个租客，都签了有效合同，谁有权入住？",
+          "gold_primary": [
+            "civil-code-cn:708:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:5:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:5:v1",
+            "sale-contract-interpretation-2020:6:v1",
+            "housing-rental-contract-interpretation-2020:14:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1",
+            "civil-code-contract-general-interpretation-2023:44:v1",
+            "civil-code-contract-general-interpretation-2023:50:v1",
+            "housing-rental-contract-interpretation-2020:15:v1",
+            "housing-rental-contract-interpretation-2020:13:v1"
+          ],
+          "pool_count": 29,
+          "pairing_events": [],
+          "effective_latency_ms": 1150.07,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:708:v1"
+          ]
+        },
+        {
+          "id": "D05",
+          "category": "D_named_contracts",
+          "query": "租期还没到房东把房子卖给别人了，新房东能赶租客走吗？如果租房前房子已经抵押了呢？",
+          "gold_primary": [
+            "civil-code-cn:725:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:405:v1",
+            "housing-rental-contract-interpretation-2020:14:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:405:v1",
+            "civil-code-cn:404:v1",
+            "civil-code-cn:406:v1",
+            "housing-rental-contract-interpretation-2020:14:v1",
+            "housing-rental-contract-interpretation-2020:15:v1",
+            "civil-code-cn:725:v1",
+            "housing-rental-contract-interpretation-2020:5:v1",
+            "civil-code-cn:726:v1"
+          ],
+          "pool_count": 14,
+          "pairing_events": [],
+          "effective_latency_ms": 1132.07,
+          "pool_recall": 1.0,
+          "recall_5": 0.6666666666666666,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.6050207262025343,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D06",
+          "category": "D_named_contracts",
+          "query": "买卖合同约定所有权保留，买受人已经付了八成货款后违约没付尾款，出卖人还能主张取回设备吗？",
+          "gold_primary": [
+            "civil-code-cn:642:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:641:v1",
+            "sale-contract-interpretation-2020:26:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:26:v1",
+            "sale-contract-interpretation-2020:25:v1",
+            "civil-code-cn:642:v1",
+            "civil-code-cn:643:v1",
+            "sale-contract-interpretation-2020:3:v1",
+            "sale-contract-interpretation-2020:31:v1",
+            "sale-contract-interpretation-2020:18:v1",
+            "sale-contract-interpretation-2020:28:v1"
+          ],
+          "pool_count": 25,
+          "pairing_events": [],
+          "effective_latency_ms": 1184.31,
+          "pool_recall": 1.0,
+          "recall_5": 0.6666666666666666,
+          "recall_8": 0.6666666666666666,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.6051906348295047,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-cn:641:v1"
+          ]
+        },
+        {
+          "id": "D07",
+          "category": "D_named_contracts",
+          "query": "买卖合同没有约定质量检验期限，买受人收到货超过两年才提出质量有问题，还能索赔吗？",
+          "gold_primary": [
+            "civil-code-cn:621:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:12:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:14:v1",
+            "civil-code-cn:621:v1",
+            "sale-contract-interpretation-2020:16:v1",
+            "civil-code-cn:620:v1",
+            "sale-contract-interpretation-2020:13:v1",
+            "civil-code-cn:622:v1",
+            "civil-code-cn:623:v1",
+            "sale-contract-interpretation-2020:24:v1"
+          ],
+          "pool_count": 19,
+          "pairing_events": [],
+          "effective_latency_ms": 1124.65,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.52129602861432,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "sale-contract-interpretation-2020:12:v1"
+          ]
+        },
+        {
+          "id": "D08",
+          "category": "D_named_contracts",
+          "query": "承租人把自有设备卖给融资租赁公司再租回来，算不算融资租赁？",
+          "gold_primary": [
+            "civil-code-cn:735:v1"
+          ],
+          "gold_supporting": [
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "financial-leasing-contract-interpretation-2020:2:v1"
+          ],
+          "retrieved_top8": [
+            "financial-leasing-contract-interpretation-2020:2:v1",
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "civil-code-cn:735:v1",
+            "civil-code-cn:744:v1",
+            "civil-code-cn:739:v1",
+            "civil-code-cn:758:v1",
+            "financial-leasing-contract-interpretation-2020:14:v1",
+            "financial-leasing-contract-interpretation-2020:13:v1"
+          ],
+          "pool_count": 21,
+          "pairing_events": [],
+          "effective_latency_ms": 1186.28,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D09",
+          "category": "D_named_contracts",
+          "query": "技术开发合同里当事人没条件独立实施专利，可以许可给别人用吗？",
+          "gold_primary": [
+            "civil-code-cn:859:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:21:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:21:v1",
+            "technology-contract-interpretation-2020:27:v1",
+            "technology-contract-interpretation-2020:25:v1",
+            "civil-code-cn:867:v1",
+            "technology-contract-interpretation-2020:20:v1",
+            "technology-contract-interpretation-2020:28:v1",
+            "civil-code-cn:866:v1",
+            "civil-code-cn:872:v1"
+          ],
+          "pool_count": 23,
+          "pairing_events": [],
+          "effective_latency_ms": 1422.88,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:859:v1"
+          ]
+        },
+        {
+          "id": "D10",
+          "category": "D_named_contracts",
+          "query": "技术合同里限制对方在原技术基础上做新的研发或者限制使用改进成果，这种条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:850:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:10:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:10:v1",
+            "technology-contract-interpretation-2020:17:v1",
+            "technology-contract-interpretation-2020:11:v1",
+            "civil-code-cn:864:v1",
+            "civil-code-cn:885:v1",
+            "civil-code-cn:861:v1",
+            "civil-code-cn:844:v1",
+            "technology-contract-interpretation-2020:4:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [],
+          "effective_latency_ms": 1156.96,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 0.5,
+          "primary_recall_8": 0.0,
+          "mrr_8": 0.0,
+          "ndcg_8": 0.27541155237618664,
+          "pair_hit_8": 0.0,
+          "missed_in_top8": [
+            "civil-code-cn:850:v1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exp 4 (+Rerank+Pairing)",
+      "desc": "最终版：Hybrid + Graph + Qwen3.7 Rerank + 双向父子/前条配对保护",
+      "flags": {
+        "enable_query_adapter": true,
+        "enable_router": true,
+        "enable_bm25": true,
+        "enable_dense": true,
+        "enable_graph": true,
+        "enable_graph_closure": true,
+        "enable_rerank": true,
+        "enable_pairing_protection": true,
+        "enable_prev_article_protection": true
+      },
+      "overall": {
+        "pool_recall": 1.0,
+        "recall_5": 0.924,
+        "recall_8": 0.992,
+        "primary_recall_8": 0.98,
+        "mrr_8": 0.4663,
+        "ndcg_8": 0.7732,
+        "pair_hit_8": 1.0,
+        "effective_latency_ms": 2475.1396
+      },
+      "by_category": {
+        "A_exact_citation_terms": {
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.8333,
+          "ndcg_8": 0.9322,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 2506.9267
+        },
+        "B_colloquial_scenarios": {
+          "pool_recall": 1.0,
+          "recall_5": 0.95,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7987,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 2431.81
+        },
+        "C_multi_hop_linkage": {
+          "pool_recall": 1.0,
+          "recall_5": 0.8929,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.4095,
+          "ndcg_8": 0.7685,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 2565.3914
+        },
+        "D_named_contracts": {
+          "pool_recall": 1.0,
+          "recall_5": 0.91,
+          "recall_8": 0.98,
+          "primary_recall_8": 0.95,
+          "mrr_8": 0.3792,
+          "ndcg_8": 0.7161,
+          "pair_hit_8": 1.0,
+          "effective_latency_ms": 2424.092
+        }
+      },
+      "per_query": [
+        {
+          "id": "A01",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第585条违约金过高的认定标准是什么？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "civil-code-contract-general-interpretation-2023:62:v1",
+            "civil-code-contract-general-interpretation-2023:63:v1",
+            "civil-code-cn:584:v1"
+          ],
+          "pool_count": 16,
+          "pairing_events": [],
+          "effective_latency_ms": 2665.32,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A02",
+          "category": "A_exact_citation_terms",
+          "query": "民法典第511条规定的约定不明兜底规则适用前提是什么？",
+          "gold_primary": [
+            "civil-code-cn:511:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:510:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:511:v1",
+            "civil-code-cn:510:v1",
+            "civil-code-contract-general-interpretation-2023:3:v1",
+            "civil-code-cn:616:v1",
+            "civil-code-cn:626:v1",
+            "technology-contract-interpretation-2020:14:v1",
+            "sale-contract-interpretation-2020:2:v1",
+            "civil-code-contract-general-interpretation-2023:2:v1"
+          ],
+          "pool_count": 19,
+          "pairing_events": [],
+          "effective_latency_ms": 2274.96,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "A03",
+          "category": "A_exact_citation_terms",
+          "query": "不安抗辩权中，先履行一方中止履行后是否必须通知对方？对方不提供担保能否解除合同？",
+          "gold_primary": [
+            "civil-code-cn:528:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:527:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:528:v1",
+            "civil-code-cn:527:v1",
+            "civil-code-cn:526:v1",
+            "civil-code-cn:525:v1",
+            "civil-code-cn:563:v1",
+            "civil-code-cn:565:v1",
+            "civil-code-cn:529:v1",
+            "civil-code-contract-general-interpretation-2023:31:v1"
+          ],
+          "pool_count": 16,
+          "pairing_events": [],
+          "effective_latency_ms": 2580.5,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 1.0,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B01",
+          "category": "B_colloquial_scenarios",
+          "query": "签了认购书交了定金，对方反悔不签正式合同怎么赔？",
+          "gold_primary": [
+            "civil-code-cn:495:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-contract-general-interpretation-2023:7:v1",
+            "civil-code-contract-general-interpretation-2023:8:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:8:v1",
+            "civil-code-cn:495:v1",
+            "civil-code-cn:587:v1",
+            "civil-code-contract-general-interpretation-2023:7:v1",
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-contract-general-interpretation-2023:6:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-cn:586:v1"
+          ],
+          "pool_count": 15,
+          "pairing_events": [],
+          "effective_latency_ms": 2414.31,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.806661678913924,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B02",
+          "category": "B_colloquial_scenarios",
+          "query": "没有签书面买卖合同，只有送货单和发票能证明合同成立吗？",
+          "gold_primary": [
+            "civil-code-cn:490:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:1:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:1:v1",
+            "civil-code-cn:490:v1",
+            "civil-code-contract-general-interpretation-2023:3:v1",
+            "civil-code-cn:469:v1",
+            "sale-contract-interpretation-2020:5:v1",
+            "civil-code-cn:483:v1",
+            "sale-contract-interpretation-2020:4:v1",
+            "civil-code-cn:595:v1"
+          ],
+          "pool_count": 27,
+          "pairing_events": [],
+          "effective_latency_ms": 2410.76,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B03",
+          "category": "B_colloquial_scenarios",
+          "query": "网上签电子合同，平台只放了个勾选框或者弹窗，算尽到免责格式条款的提示说明义务吗？",
+          "gold_primary": [
+            "civil-code-cn:496:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:10:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-cn:497:v1",
+            "civil-code-cn:491:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "civil-code-cn:480:v1",
+            "civil-code-cn:506:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [],
+          "effective_latency_ms": 2319.46,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B04",
+          "category": "B_colloquial_scenarios",
+          "query": "健身房办卡合同里的霸王条款写着会员受伤概不负责、因商家重大过失造成财产损失也不赔，这种免责格式条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:497:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:506:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:506:v1",
+            "civil-code-cn:497:v1",
+            "civil-code-cn:496:v1",
+            "civil-code-cn:153:v1",
+            "civil-code-cn:498:v1",
+            "civil-code-contract-general-interpretation-2023:10:v1",
+            "civil-code-contract-general-interpretation-2023:9:v1",
+            "civil-code-contract-general-interpretation-2023:17:v1"
+          ],
+          "pool_count": 13,
+          "pairing_events": [],
+          "effective_latency_ms": 2524.34,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "B05",
+          "category": "B_colloquial_scenarios",
+          "query": "签完供货合同后政策突变导致原材料价格暴涨，按原价继续履约要亏惨，能找法院要求调价或者解约吗？",
+          "gold_primary": [
+            "civil-code-cn:533:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:32:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:32:v1",
+            "civil-code-cn:533:v1",
+            "civil-code-cn:513:v1",
+            "civil-code-cn:563:v1",
+            "civil-code-cn:510:v1",
+            "civil-code-cn:590:v1",
+            "construction-contract-interpretation-2026-2:9:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1"
+          ],
+          "pool_count": 22,
+          "pairing_events": [],
+          "effective_latency_ms": 2490.18,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C01",
+          "category": "C_multi_hop_linkage",
+          "query": "买卖合同因为违约解除后，守约方还能主张违约金吗？如果违约金定得太高法院怎么判断要不要调低？",
+          "gold_primary": [
+            "civil-code-cn:585:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:20:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1",
+            "civil-code-cn:566:v1",
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:66:v1",
+            "civil-code-contract-general-interpretation-2023:64:v1",
+            "sale-contract-interpretation-2020:21:v1",
+            "civil-code-contract-general-interpretation-2023:52:v1"
+          ],
+          "pool_count": 25,
+          "pairing_events": [],
+          "effective_latency_ms": 2814.03,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.7188622583515407,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C02",
+          "category": "C_multi_hop_linkage",
+          "query": "租房合同被判无效或提前解除，承租人经房东同意花钱做的装修怎么处理？",
+          "gold_primary": [
+            "civil-code-cn:715:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:9:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:7:v1",
+            "housing-rental-contract-interpretation-2020:9:v1",
+            "housing-rental-contract-interpretation-2020:8:v1",
+            "housing-rental-contract-interpretation-2020:10:v1",
+            "housing-rental-contract-interpretation-2020:12:v1",
+            "civil-code-cn:715:v1",
+            "housing-rental-contract-interpretation-2020:11:v1",
+            "civil-code-cn:157:v1"
+          ],
+          "pool_count": 19,
+          "pairing_events": [],
+          "effective_latency_ms": 2793.27,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.7014089108759172,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C03",
+          "category": "C_multi_hop_linkage",
+          "query": "违约造成的可得利益损失难以按常规利润或定期合同租金计算时，法院怎么综合酌定？",
+          "gold_primary": [
+            "civil-code-cn:584:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:62:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:62:v1",
+            "civil-code-contract-general-interpretation-2023:61:v1",
+            "civil-code-contract-general-interpretation-2023:63:v1",
+            "civil-code-cn:584:v1",
+            "civil-code-contract-general-interpretation-2023:60:v1",
+            "sale-contract-interpretation-2020:22:v1",
+            "civil-code-cn:585:v1",
+            "civil-code-contract-general-interpretation-2023:65:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [],
+          "effective_latency_ms": 2746.18,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.25,
+          "ndcg_8": 0.7255804225316207,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C04",
+          "category": "C_multi_hop_linkage",
+          "query": "合同被认定无效后，财产怎么返还或折价补偿？已经付出去的钱能要资金占用费吗，按什么利率算？",
+          "gold_primary": [
+            "civil-code-cn:157:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-contract-general-interpretation-2023:25:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:25:v1",
+            "civil-code-cn:157:v1",
+            "civil-code-contract-general-interpretation-2023:24:v1",
+            "civil-code-cn:566:v1",
+            "housing-rental-contract-interpretation-2020:4:v1",
+            "construction-contract-interpretation-2020-1:24:v1",
+            "civil-code-cn:987:v1",
+            "civil-code-cn:793:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [],
+          "effective_latency_ms": 2352.76,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.8213137146137828,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C05",
+          "category": "C_multi_hop_linkage",
+          "query": "合同约定定金，但如果双方都构成根本违约，或者一方只履行了部分合同，定金罚则还适用吗？",
+          "gold_primary": [
+            "civil-code-cn:587:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-contract-general-interpretation-2023:68:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:68:v1",
+            "civil-code-cn:587:v1",
+            "civil-code-contract-general-interpretation-2023:67:v1",
+            "civil-code-cn:586:v1",
+            "civil-code-cn:588:v1",
+            "civil-code-cn:592:v1",
+            "civil-code-cn:585:v1",
+            "civil-code-cn:584:v1"
+          ],
+          "pool_count": 17,
+          "pairing_events": [],
+          "effective_latency_ms": 2327.5,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.8213137146137828,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C06",
+          "category": "C_multi_hop_linkage",
+          "query": "法定代表人未经决议越权签约，或者公司员工超越职权对外签合同，合同对公司有效吗？",
+          "gold_primary": [
+            "civil-code-cn:504:v1",
+            "civil-code-cn:172:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:21:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-cn:504:v1",
+            "civil-code-contract-general-interpretation-2023:20:v1",
+            "civil-code-contract-general-interpretation-2023:22:v1",
+            "civil-code-contract-general-interpretation-2023:21:v1",
+            "civil-code-cn:61:v1",
+            "civil-code-cn:170:v1",
+            "civil-code-cn:172:v1",
+            "civil-code-contract-general-interpretation-2023:18:v1"
+          ],
+          "pool_count": 19,
+          "pairing_events": [],
+          "effective_latency_ms": 2604.33,
+          "pool_recall": 1.0,
+          "recall_5": 0.75,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 1.0,
+          "ndcg_8": 0.8691742115691672,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "C07",
+          "category": "C_multi_hop_linkage",
+          "query": "债务人怠于追讨到期债权，债权人直接起诉次债务人行使代位权应由哪个法院管辖？有仲裁协议还能起诉吗？要不要追加债务人为第三人？",
+          "gold_primary": [
+            "civil-code-cn:535:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1"
+          ],
+          "retrieved_top8": [
+            "civil-code-contract-general-interpretation-2023:36:v1",
+            "civil-code-contract-general-interpretation-2023:35:v1",
+            "civil-code-contract-general-interpretation-2023:37:v1",
+            "civil-code-contract-general-interpretation-2023:38:v1",
+            "civil-code-cn:535:v1",
+            "civil-code-contract-general-interpretation-2023:39:v1",
+            "civil-code-contract-general-interpretation-2023:33:v1",
+            "civil-code-cn:537:v1"
+          ],
+          "pool_count": 17,
+          "pairing_events": [],
+          "effective_latency_ms": 2319.67,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.2,
+          "ndcg_8": 0.7215634034161573,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D01",
+          "category": "D_named_contracts",
+          "query": "建设工程价款优先受偿权最长多久行使？利息和停窝工损失算吗？",
+          "gold_primary": [
+            "civil-code-cn:807:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:17:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:41:v1",
+            "construction-contract-interpretation-2026-2:17:v1",
+            "civil-code-cn:807:v1",
+            "construction-contract-interpretation-2020-1:40:v1",
+            "construction-contract-interpretation-2020-1:35:v1",
+            "construction-contract-interpretation-2020-1:36:v1",
+            "construction-contract-interpretation-2026-2:21:v1",
+            "construction-contract-interpretation-2026-2:18:v1"
+          ],
+          "pool_count": 16,
+          "pairing_events": [],
+          "effective_latency_ms": 2335.61,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7807789774739649,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D02",
+          "category": "D_named_contracts",
+          "query": "发包人没经过竣工验收就擅自使用房屋，发现质量问题还能找施工方吗？",
+          "gold_primary": [
+            "civil-code-cn:799:v1",
+            "civil-code-cn:802:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:14:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2020-1:14:v1",
+            "civil-code-cn:801:v1",
+            "civil-code-cn:799:v1",
+            "construction-contract-interpretation-2020-1:15:v1",
+            "civil-code-cn:802:v1",
+            "construction-contract-interpretation-2020-1:12:v1",
+            "construction-contract-interpretation-2020-1:13:v1",
+            "civil-code-cn:793:v1"
+          ],
+          "pool_count": 21,
+          "pairing_events": [],
+          "effective_latency_ms": 2684.59,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.6787875892666938,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D03",
+          "category": "D_named_contracts",
+          "query": "挂靠借用建筑企业资质签的施工合同有效吗？出借资质方收管理费法院支持吗？发包人不知情时挂靠人能直接找发包人要工程款吗？",
+          "gold_primary": [
+            "civil-code-cn:791:v1",
+            "civil-code-cn:793:v1"
+          ],
+          "gold_supporting": [
+            "construction-contract-interpretation-2020-1:1:v1",
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2026-2:4:v1"
+          ],
+          "retrieved_top8": [
+            "construction-contract-interpretation-2026-2:3:v1",
+            "construction-contract-interpretation-2026-2:4:v1",
+            "construction-contract-interpretation-2020-1:1:v1",
+            "construction-contract-interpretation-2026-2:6:v1",
+            "construction-contract-interpretation-2026-2:7:v1",
+            "construction-contract-interpretation-2020-1:7:v1",
+            "civil-code-cn:153:v1",
+            "civil-code-cn:793:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [
+            {
+              "direction": "child_to_parent",
+              "trigger_version_id": "construction-contract-interpretation-2026-2:3:v1",
+              "promoted_version_id": "civil-code-cn:793:v1",
+              "original_rank": 10,
+              "evicted_version_id": "construction-contract-interpretation-2026-2:5:v1"
+            },
+            {
+              "direction": "child_to_parent",
+              "trigger_version_id": "construction-contract-interpretation-2020-1:1:v1",
+              "promoted_version_id": "civil-code-cn:153:v1",
+              "original_rank": 9,
+              "evicted_version_id": "construction-contract-interpretation-2020-1:43:v1"
+            }
+          ],
+          "effective_latency_ms": 2339.03,
+          "pool_recall": 1.0,
+          "recall_5": 0.6,
+          "recall_8": 0.8,
+          "primary_recall_8": 0.5,
+          "mrr_8": 0.125,
+          "ndcg_8": 0.49551795475261506,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": [
+            "civil-code-cn:791:v1"
+          ]
+        },
+        {
+          "id": "D04",
+          "category": "D_named_contracts",
+          "query": "房东把同一套房租给两个租客，都签了有效合同，谁有权入住？",
+          "gold_primary": [
+            "civil-code-cn:708:v1"
+          ],
+          "gold_supporting": [
+            "housing-rental-contract-interpretation-2020:5:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:5:v1",
+            "civil-code-cn:708:v1",
+            "civil-code-contract-general-interpretation-2023:14:v1",
+            "civil-code-cn:706:v1",
+            "sale-contract-interpretation-2020:6:v1",
+            "civil-code-cn:153:v1",
+            "civil-code-cn:716:v1",
+            "civil-code-cn:502:v1"
+          ],
+          "pool_count": 29,
+          "pairing_events": [],
+          "effective_latency_ms": 2450.54,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D05",
+          "category": "D_named_contracts",
+          "query": "租期还没到房东把房子卖给别人了，新房东能赶租客走吗？如果租房前房子已经抵押了呢？",
+          "gold_primary": [
+            "civil-code-cn:725:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:405:v1",
+            "housing-rental-contract-interpretation-2020:14:v1"
+          ],
+          "retrieved_top8": [
+            "housing-rental-contract-interpretation-2020:14:v1",
+            "civil-code-cn:725:v1",
+            "civil-code-cn:405:v1",
+            "civil-code-cn:726:v1",
+            "housing-rental-contract-interpretation-2020:15:v1",
+            "civil-code-cn:728:v1",
+            "civil-code-cn:406:v1",
+            "civil-code-cn:723:v1"
+          ],
+          "pool_count": 14,
+          "pairing_events": [],
+          "effective_latency_ms": 2275.55,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.8213137146137828,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D06",
+          "category": "D_named_contracts",
+          "query": "买卖合同约定所有权保留，买受人已经付了八成货款后违约没付尾款，出卖人还能主张取回设备吗？",
+          "gold_primary": [
+            "civil-code-cn:642:v1"
+          ],
+          "gold_supporting": [
+            "civil-code-cn:641:v1",
+            "sale-contract-interpretation-2020:26:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:26:v1",
+            "civil-code-cn:642:v1",
+            "civil-code-cn:643:v1",
+            "civil-code-cn:641:v1",
+            "civil-code-cn:634:v1",
+            "sale-contract-interpretation-2020:25:v1",
+            "civil-code-cn:628:v1",
+            "civil-code-cn:525:v1"
+          ],
+          "pool_count": 25,
+          "pairing_events": [],
+          "effective_latency_ms": 2423.8,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.804532155482531,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D07",
+          "category": "D_named_contracts",
+          "query": "买卖合同没有约定质量检验期限，买受人收到货超过两年才提出质量有问题，还能索赔吗？",
+          "gold_primary": [
+            "civil-code-cn:621:v1"
+          ],
+          "gold_supporting": [
+            "sale-contract-interpretation-2020:12:v1"
+          ],
+          "retrieved_top8": [
+            "sale-contract-interpretation-2020:14:v1",
+            "civil-code-cn:621:v1",
+            "sale-contract-interpretation-2020:12:v1",
+            "civil-code-cn:620:v1",
+            "civil-code-cn:623:v1",
+            "civil-code-cn:622:v1",
+            "sale-contract-interpretation-2020:13:v1",
+            "civil-code-cn:617:v1"
+          ],
+          "pool_count": 19,
+          "pairing_events": [],
+          "effective_latency_ms": 2304.81,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.6590018048024133,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D08",
+          "category": "D_named_contracts",
+          "query": "承租人把自有设备卖给融资租赁公司再租回来，算不算融资租赁？",
+          "gold_primary": [
+            "civil-code-cn:735:v1"
+          ],
+          "gold_supporting": [
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "financial-leasing-contract-interpretation-2020:2:v1"
+          ],
+          "retrieved_top8": [
+            "financial-leasing-contract-interpretation-2020:2:v1",
+            "financial-leasing-contract-interpretation-2020:1:v1",
+            "civil-code-cn:735:v1",
+            "civil-code-cn:753:v1",
+            "civil-code-cn:739:v1",
+            "financial-leasing-contract-interpretation-2020:15:v1",
+            "civil-code-cn:744:v1",
+            "financial-leasing-contract-interpretation-2020:8:v1"
+          ],
+          "pool_count": 21,
+          "pairing_events": [],
+          "effective_latency_ms": 2487.77,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.3333333333333333,
+          "ndcg_8": 0.7579237460681981,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D09",
+          "category": "D_named_contracts",
+          "query": "技术开发合同里当事人没条件独立实施专利，可以许可给别人用吗？",
+          "gold_primary": [
+            "civil-code-cn:859:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:21:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:21:v1",
+            "technology-contract-interpretation-2020:27:v1",
+            "technology-contract-interpretation-2020:20:v1",
+            "civil-code-cn:867:v1",
+            "civil-code-cn:861:v1",
+            "civil-code-cn:859:v1",
+            "technology-contract-interpretation-2020:25:v1",
+            "civil-code-cn:864:v1"
+          ],
+          "pool_count": 23,
+          "pairing_events": [
+            {
+              "direction": "child_to_parent",
+              "trigger_version_id": "technology-contract-interpretation-2020:27:v1",
+              "promoted_version_id": "civil-code-cn:864:v1",
+              "original_rank": 9,
+              "evicted_version_id": "civil-code-cn:860:v1"
+            }
+          ],
+          "effective_latency_ms": 2599.04,
+          "pool_recall": 1.0,
+          "recall_5": 0.5,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.16666666666666666,
+          "ndcg_8": 0.5697222754831122,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        },
+        {
+          "id": "D10",
+          "category": "D_named_contracts",
+          "query": "技术合同里限制对方在原技术基础上做新的研发或者限制使用改进成果，这种条款有效吗？",
+          "gold_primary": [
+            "civil-code-cn:850:v1"
+          ],
+          "gold_supporting": [
+            "technology-contract-interpretation-2020:10:v1"
+          ],
+          "retrieved_top8": [
+            "technology-contract-interpretation-2020:10:v1",
+            "civil-code-cn:850:v1",
+            "civil-code-cn:864:v1",
+            "civil-code-cn:844:v1",
+            "technology-contract-interpretation-2020:17:v1",
+            "technology-contract-interpretation-2020:20:v1",
+            "civil-code-cn:885:v1",
+            "technology-contract-interpretation-2020:28:v1"
+          ],
+          "pool_count": 20,
+          "pairing_events": [
+            {
+              "direction": "parent_to_child",
+              "trigger_version_id": "civil-code-cn:864:v1",
+              "promoted_version_id": "technology-contract-interpretation-2020:28:v1",
+              "original_rank": 13,
+              "evicted_version_id": "civil-code-cn:861:v1"
+            }
+          ],
+          "effective_latency_ms": 2340.18,
+          "pool_recall": 1.0,
+          "recall_5": 1.0,
+          "recall_8": 1.0,
+          "primary_recall_8": 1.0,
+          "mrr_8": 0.5,
+          "ndcg_8": 0.7967075809905066,
+          "pair_hit_8": 1.0,
+          "missed_in_top8": []
+        }
+      ]
+    }
+  ]
+}
