@@ -6,3 +6,4 @@ data/backups/
 data/indexes/
 eval/reports/_query_emb_cache.json
 reports/*.json
+logs/

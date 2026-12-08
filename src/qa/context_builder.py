@@ -198,3 +198,94 @@ def build_evidence_context(articles: list[RetrievedArticle]) -> BuiltContext:
         has_construction_conflict_pair=has_conflict,
         formatted_text="\n\n".join(blocks),
     )
+
+
+# ---------------------------------------------------------------------------
+# Agentic RAG: append-only dynamic evidence pool
+# ---------------------------------------------------------------------------
+class EvidencePool:
+    """Evidence cards accumulated across multiple tool-calling rounds.
+
+    Rules:
+    - IDs are append-only: once [E3] is issued it never changes, so the model's memory of
+      "E3" and the verifier's lookup of "E3" always agree.
+    - A law article fetched twice (same version_id) reuses its original [E#].
+    - `to_built_context()` exports a standard BuiltContext for `verify_answer()`.
+    """
+
+    def __init__(self) -> None:
+        self.cards: list[EvidenceCard] = []
+        self.card_by_id: dict[str, EvidenceCard] = {}
+        self.card_by_vid: dict[str, EvidenceCard] = {}
+        self._conflict_banner_emitted = False
+
+    @property
+    def has_construction_conflict_pair(self) -> bool:
+        law_ids = {c.law_id for c in self.cards}
+        return CONSTRUCTION_OLD_LAW_ID in law_ids and CONSTRUCTION_NEW_LAW_ID in law_ids
+
+    def add_articles(
+        self, articles: list[RetrievedArticle]
+    ) -> tuple[list[EvidenceCard], list[EvidenceCard]]:
+        """Add articles; returns (new_cards, reused_cards)."""
+        reused: list[EvidenceCard] = []
+        reused_vids: set[str] = set()
+        unseen: list[RetrievedArticle] = []
+        unseen_vids: set[str] = set()
+        for art in articles:
+            if art.version_id in self.card_by_vid:
+                if art.version_id not in reused_vids:
+                    reused_vids.add(art.version_id)
+                    reused.append(self.card_by_vid[art.version_id])
+            elif art.version_id not in unseen_vids:
+                unseen_vids.add(art.version_id)
+                unseen.append(art)
+
+        new_cards: list[EvidenceCard] = []
+        for art in sort_articles_for_context(unseen):  # sort only inside this new batch
+            card = EvidenceCard(evidence_id=f"E{len(self.cards) + 1}", article=art)
+            self.cards.append(card)
+            self.card_by_id[card.evidence_id] = card
+            self.card_by_vid[card.version_id] = card
+            new_cards.append(card)
+        return new_cards, reused
+
+    def format_tool_output(
+        self,
+        new_cards: list[EvidenceCard],
+        reused_cards: list[EvidenceCard],
+        *,
+        header: str = "",
+    ) -> str:
+        """Text returned to the model as the `tool` message for one tool call."""
+        blocks: list[str] = []
+        if self.has_construction_conflict_pair and not self._conflict_banner_emitted:
+            blocks.append(CONFLICT_BANNER)
+            self._conflict_banner_emitted = True
+        if header:
+            blocks.append(header)
+        for card in new_cards:
+            blocks.append(_format_card(card, self.card_by_vid))
+        if reused_cards:
+            blocks.append(
+                "【已查证复用提示】以下条文已在前序轮次提供，请直接沿用原编号："
+                + "；".join(f"[{c.evidence_id}] {c.citation}" for c in reused_cards)
+            )
+        if not new_cards and not reused_cards:
+            blocks.append("未检索到匹配的法条卡片。")
+        return "\n\n".join(blocks)
+
+    def to_built_context(self) -> BuiltContext:
+        has_conflict = self.has_construction_conflict_pair
+        blocks: list[str] = []
+        if has_conflict:
+            blocks.append(CONFLICT_BANNER)
+        for card in self.cards:
+            blocks.append(_format_card(card, self.card_by_vid))
+        return BuiltContext(
+            cards=list(self.cards),
+            card_by_id=dict(self.card_by_id),
+            card_by_vid=dict(self.card_by_vid),
+            has_construction_conflict_pair=has_conflict,
+            formatted_text="\n\n".join(blocks),
+        )

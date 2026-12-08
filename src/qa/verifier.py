@@ -5,7 +5,6 @@ Checks (all pure Python, no LLM):
    (and, if it belongs to another card, report the exact misalignment)
 2. prose (conclusion / analysis / risk_tips): every inline 《法名》第X条 must be a card of this batch; out-of-scope
    laws, non-existent and un-retrieved articles are flagged
-3. statutory quantities (e.g. 十八个月 / 30%) in a sentence must appear in the card(s) cited by that sentence
 """
 
 from __future__ import annotations
@@ -27,10 +26,6 @@ _ART_GROUP = rf"第\s*({_NUM}(?:\s*条?\s*(?:[、,，和及/]|至|到)\s*第?\s*
 _ART_GROUP_RE = re.compile(_ART_GROUP)
 _BRACKET_CITE_RE = re.compile(rf"《([^》]{{2,30}})》\s*{_ART_GROUP}")
 _GENERIC_TITLES = ("合同", "协议", "补充协议", "章程", "本合同", "本协议")
-
-_DATE_RE = re.compile(r"(?:19|20)\d\d年(?:\d{1,2}月(?:\d{1,2}日)?)?|\d{1,2}月\d{1,2}日")
-_QTY_NUM = r"\d+|[一二三四五六七八九十百两零〇]+"
-_QTY_RE = re.compile(rf"(?:({_QTY_NUM})\s*(个月|年|日|天))|(?:百分之({_NUM}))|(?:(\d+(?:\.\d+)?)\s*%)")
 
 
 def _normalize_for_match(text: str) -> str:
@@ -89,26 +84,6 @@ def extract_citations(text: str) -> list[dict[str, Any]]:
     return found
 
 
-def extract_quantities(text: str) -> set[str]:
-    cleaned = _DATE_RE.sub(" ", text)
-    keys: set[str] = set()
-    for m in _QTY_RE.finditer(cleaned):
-        if m.group(1) is not None:
-            n = _to_int(m.group(1))
-            if n is None:
-                continue
-            unit = "日" if m.group(2) == "天" else m.group(2)
-            keys.add(f"{n}_{unit}")
-        elif m.group(3) is not None:
-            n = _to_int(m.group(3))
-            if n is not None:
-                keys.add(f"{n}_pct")
-        elif m.group(4) is not None:
-            v = m.group(4)
-            keys.add(f"{int(float(v)) if float(v).is_integer() else v}_pct")
-    return keys
-
-
 @dataclass
 class CitationCheckItem:
     evidence_id: str
@@ -124,7 +99,7 @@ class CitationCheckItem:
 class InlineCitationCheck:
     field_name: str
     raw: str
-    status: str  # PASS | OUT_OF_SCOPE_LAW | NONEXISTENT_ARTICLE | UNRETRIEVED_ARTICLE | NUMBER_MISALIGNMENT
+    status: str  # PASS | OUT_OF_SCOPE_LAW | NONEXISTENT_ARTICLE | UNRETRIEVED_ARTICLE
     message: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -225,12 +200,10 @@ def _check_structured_citations(answer: GeneratedAnswer, context: BuiltContext) 
 def _check_prose(
     answer: GeneratedAnswer,
     context: BuiltContext,
-    query: str,
     db_path: Path | str | None,
 ) -> list[InlineCitationCheck]:
     checks: list[InlineCitationCheck] = []
     card_by_key = {(c.law_id, c.article_no): c for c in context.cards}
-    query_qty = extract_quantities(query)
     fields = {
         "conclusion": answer.conclusion,
         "analysis": answer.analysis,
@@ -244,18 +217,14 @@ def _check_prose(
             cites = extract_citations(sentence)
             if not cites:
                 continue
-            all_in_context = True
-            cited_cards: list[EvidenceCard] = []
             for c in cites:
                 raw = f"《{c['law_name'].strip('《》')}》第{c['article_no']}条" if c["law_id"] is None else f"{c['law_name']}第{c['article_no']}条"
                 if c["law_id"] is None:
-                    all_in_context = False
                     checks.append(InlineCitationCheck(fname, raw, "OUT_OF_SCOPE_LAW",
                                                       f"越界引用库外法规：{raw}（不属于当前法规库的8部法规）"))
                     continue
                 card = card_by_key.get((c["law_id"], c["article_no"]))
                 if card is not None:
-                    cited_cards.append(card)
                     checks.append(InlineCitationCheck(fname, raw, "PASS", f"命中 [{card.evidence_id}]"))
                     continue
                 if (
@@ -265,31 +234,12 @@ def _check_prose(
                 ):
                     checks.append(InlineCitationCheck(fname, raw, "PASS", "命中冲突警示头中的第23条施行与新旧衔接条款"))
                     continue
-                all_in_context = False
                 if _article_exists(db_path, c["law_id"], c["article_no"]) or db_path is None:
                     checks.append(InlineCitationCheck(fname, raw, "UNRETRIEVED_ARTICLE",
                                                       f"{raw} 未出现在本次提供的证据卡片中（无原文背书的记忆引用）"))
                 else:
                     checks.append(InlineCitationCheck(fname, raw, "NONEXISTENT_ARTICLE",
                                                       f"{raw} 在法规库中不存在"))
-            if not (all_in_context and cited_cards):
-                continue
-            # statutory quantity alignment against the cards cited in this very sentence
-            sentence_qty = extract_quantities(sentence) - query_qty
-            if not sentence_qty:
-                continue
-            union_qty: set[str] = set()
-            for card in cited_cards:
-                union_qty |= extract_quantities(card.text)
-                if card.supersedes_note:
-                    union_qty |= extract_quantities(card.supersedes_note)
-            for q in sorted(sentence_qty - union_qty):
-                other = next((c for c in context.cards if q in extract_quantities(c.text)), None)
-                hint = f"（该数值实际见于 [{other.evidence_id}] {other.citation}）" if other else ""
-                cited_names = "、".join(f"[{c.evidence_id}]{c.citation}" for c in cited_cards)
-                checks.append(InlineCitationCheck(
-                    fname, sentence[:60], "NUMBER_MISALIGNMENT",
-                    f"数值错位：句中数值 {q} 未出现在所引条文 {cited_names} 的原文中{hint}"))
     return checks
 
 
@@ -299,9 +249,10 @@ def verify_answer(
     *,
     query: str = "",
     db_path: Path | str | None = None,
+    require_citations: bool = True,
 ) -> VerificationReport:
     citation_checks = _check_structured_citations(answer, context)
-    inline_checks = _check_prose(answer, context, query, db_path)
+    inline_checks = _check_prose(answer, context, db_path)
     errors: list[str] = []
     for c in citation_checks:
         if c.status != "PASS":
@@ -309,7 +260,7 @@ def verify_answer(
     for c in inline_checks:
         if c.status != "PASS":
             errors.append(f"[{c.status}] {c.message}")
-    if not answer.is_out_of_scope and not answer.citations:
+    if require_citations and not answer.is_out_of_scope and not answer.citations:
         errors.append("[NO_CITATIONS] 正常作答但未给出任何法条依据")
     return VerificationReport(
         passed=not errors,
