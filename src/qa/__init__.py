@@ -12,6 +12,7 @@ from .generator import (
     DeepSeekQAGenerator,
     GeneratedAnswer,
     OfflineDemoGenerator,
+    QAStreamEvent,
     build_user_prompt,
 )
 from .history import append_qa_history, load_recent_history
@@ -34,6 +35,7 @@ __all__ = [
     "DeepSeekQAGenerator",
     "GeneratedAnswer",
     "OfflineDemoGenerator",
+    "QAStreamEvent",
     "build_user_prompt",
     "append_qa_history",
     "load_recent_history",

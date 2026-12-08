@@ -1,4 +1,4 @@
-"""Interactive & transparent CLI for the Legal QA (Agentic RAG: DeepSeek tool calling -> retrieval tools -> citation verifier)."""
+"""Interactive & transparent CLI for the Legal QA (Agentic RAG: DeepSeek streaming tool calling -> retrieval tools -> citation verifier)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -19,7 +19,6 @@ from src.qa import (  # noqa: E402
     OfflineDemoGenerator,
     append_qa_history,
     load_recent_history,
-    verify_answer,
 )
 from src.retrieval.pipeline import LegalRetrievalPipeline  # noqa: E402
 
@@ -35,40 +34,278 @@ def run_qa(
     *,
     db_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Agentic flow: the model decides when to call search_laws / get_article; evidence accumulates in the pool."""
+    """Agentic flow: consumes the unified streaming generator and returns the final structured bundle."""
     pool = EvidencePool()
     tool_executor = LegalToolExecutor(pipeline, pool)
-    answer = generator.generate(query, tool_executor=tool_executor, db_path=db_path)
-    context = pool.to_built_context()
-    report = verify_answer(answer, context, query=query, db_path=db_path)
+    finish_ev = None
+    for ev in generator.generate_stream(query, tool_executor=tool_executor, db_path=db_path):
+        if ev.type == "finish":
+            finish_ev = ev
+    if finish_ev is None or finish_ev.answer is None or finish_ev.context is None or finish_ev.report is None:
+        raise RuntimeError("流式生成未返回最终 finish 事件")
     return {
         "query": query,
-        "context": context,
+        "context": finish_ev.context,
         "messages": list(generator.last_messages),
-        "answer": answer,
-        "report": report,
+        "answer": finish_ev.answer,
+        "report": finish_ev.report,
     }
 
 
-def _print_messages(messages: list[dict[str, Any]]) -> None:
+def _print_messages(messages: list[dict[str, Any]], *, out_stream: TextIO | None = None) -> None:
+    stream = out_stream if out_stream is not None else sys.stdout
+
+    def wl(text: str = "") -> None:
+        stream.write(text + "\n")
+        stream.flush()
+
     for m in messages:
         role = m.get("role")
         if role == "system":
-            print("[SYSTEM]")
-            print(m.get("content", ""))
+            wl("[SYSTEM]")
+            wl(m.get("content", ""))
         elif role == "user":
-            print("[USER]")
-            print(m.get("content", ""))
+            wl("[USER]")
+            wl(m.get("content", ""))
         elif role == "assistant" and m.get("tool_calls"):
-            print("[ASSISTANT tool_calls]")
+            wl("[ASSISTANT tool_calls]")
             for tc in m["tool_calls"]:
-                print(f"  {tc['function']['name']}({tc['function']['arguments']})")
+                wl(f"  {tc['function']['name']}({tc['function']['arguments']})")
         elif role == "assistant":
-            print("[ASSISTANT final]")
-            print(m.get("content", ""))
+            wl("[ASSISTANT final]")
+            wl(m.get("content", ""))
         elif role == "tool":
-            print(f"[TOOL {m.get('tool_call_id', '')}]")
-            print(m.get("content", ""))
+            wl(f"[TOOL {m.get('tool_call_id', '')}]")
+            wl(m.get("content", ""))
+
+
+def stream_qa_cli(
+    pipeline: LegalRetrievalPipeline,
+    generator: DeepSeekQAGenerator,
+    query: str,
+    *,
+    db_path: Path | None = None,
+    show_prompt: bool = False,
+    show_thinking: bool = False,
+    show_retrieval: bool = True,
+    history_path: Path | None = None,
+    out_stream: TextIO | None = None,
+) -> dict[str, Any]:
+    """Run Agentic QA and stream thinking, retrieval sources, answer text, and verifier audit live."""
+    stream = out_stream if out_stream is not None else sys.stdout
+    is_tty = bool(getattr(stream, "isatty", lambda: False)())
+
+    def w(text: str) -> None:
+        stream.write(text)
+        stream.flush()
+
+    def wl(text: str = "") -> None:
+        stream.write(text + "\n")
+        stream.flush()
+
+    pool = EvidencePool()
+    tool_executor = LegalToolExecutor(pipeline, pool)
+
+    wl("=" * 88)
+    wl(f"问题：{query}")
+    wl("-" * 88)
+    wl("【1. Agent 实时思考与查证】")
+
+    thinking_round: int | None = None
+    thinking_chars = 0
+    conflict_warned = False
+    answer_header_shown = False
+    active_field: str | None = None
+    risk_tips_header_shown = False
+    active_tip_index: int | None = None
+    has_streamed_text = False
+    finish_ev = None
+
+    def close_thinking() -> None:
+        nonlocal thinking_round, thinking_chars
+        if thinking_round is not None:
+            if show_thinking:
+                wl("")
+            elif is_tty:
+                wl(f"\r  💭 第{thinking_round}轮思考完成 (共 {thinking_chars} 字)      ")
+            else:
+                wl(f" 完成 (共 {thinking_chars} 字)")
+            thinking_round = None
+            thinking_chars = 0
+
+    def close_answer_line() -> None:
+        nonlocal has_streamed_text
+        if has_streamed_text:
+            wl("")
+            has_streamed_text = False
+
+    for ev in generator.generate_stream(query, tool_executor=tool_executor, db_path=db_path):
+        if ev.type == "reasoning_delta":
+            r = ev.data["round"]
+            delta = ev.data.get("delta") or ""
+            if not delta:
+                continue
+            if thinking_round != r:
+                close_thinking()
+                thinking_round = r
+                thinking_chars = 0
+                if show_thinking:
+                    wl(f"  💭 [第{r}轮思考]")
+                    w("  ")
+                elif not is_tty:
+                    w(f"  💭 第{r}轮深度思考中...")
+            thinking_chars += len(delta)
+            if show_thinking:
+                w(delta.replace("\n", "\n  "))
+            elif is_tty:
+                w(f"\r  💭 第{r}轮深度思考中 (已推理 {thinking_chars} 字)...")
+
+        elif ev.type == "tool_call":
+            close_thinking()
+            if show_retrieval:
+                args_str = json.dumps(ev.data.get("arguments") or {}, ensure_ascii=False)
+                w(f"  🔍 第{ev.data['round']}轮调用 {ev.data['tool_name']}({args_str}) ...")
+
+        elif ev.type == "source":
+            close_thinking()
+            if show_retrieval:
+                new_cards = ev.data.get("new_cards") or []
+                new_ids = [c["evidence_id"] for c in new_cards]
+                reused_ids = ev.data.get("reused_evidence_ids") or []
+                note = f" | {ev.data['note']}" if ev.data.get("note") else ""
+                wl(f" -> 新增 {new_ids} / 复用 {reused_ids} ({ev.data['latency_ms']}ms){note}")
+                for c in new_cards:
+                    wl(f"    [{c['evidence_id']}] {c['citation']} | 施行: {c['base_effective_from']}")
+                if ev.data.get("has_construction_conflict_pair") and not conflict_warned:
+                    conflict_warned = True
+                    wl("  ⚠ 已触发新旧建工解释冲突警示：以2026《建工解释（二）》为准")
+
+        elif ev.type == "field_delta":
+            close_thinking()
+            fname = ev.data["field"]
+            delta = ev.data.get("delta") or ""
+            idx = ev.data.get("index")
+            if not delta:
+                continue
+            if not answer_header_shown:
+                wl("-" * 88)
+                wl("【2. DeepSeek 结构化法律回答】")
+                answer_header_shown = True
+            if fname == "out_of_scope_reason":
+                if active_field != "out_of_scope_reason":
+                    wl("\n● 拒答原因：")
+                    active_field = "out_of_scope_reason"
+                w(delta)
+                has_streamed_text = True
+            elif fname == "conclusion":
+                if active_field != "conclusion":
+                    wl("\n● 结论摘要：" if active_field is None else "\n\n● 结论摘要：")
+                    active_field = "conclusion"
+                w(delta)
+                has_streamed_text = True
+            elif fname == "analysis":
+                if active_field != "analysis":
+                    wl("\n● 法律分析：" if active_field is None else "\n\n● 法律分析：")
+                    active_field = "analysis"
+                w(delta)
+                has_streamed_text = True
+            elif fname == "risk_tips":
+                if not risk_tips_header_shown:
+                    wl("\n● 实务风险与边界提示：" if active_field is None else "\n\n● 实务风险与边界提示：")
+                    risk_tips_header_shown = True
+                    active_field = "risk_tips"
+                if active_tip_index != idx:
+                    if active_tip_index is not None:
+                        wl("")
+                    w("  - ")
+                    active_tip_index = idx
+                w(delta)
+                has_streamed_text = True
+
+        elif ev.type == "repair_start":
+            close_thinking()
+            close_answer_line()
+            wl(f"\n🔄 [Verifier 检出引用异常，触发第 {ev.data['attempt']} 次自动查证自修]")
+            for err in ev.data.get("errors") or []:
+                wl(f"   - {err}")
+            wl("  --- 正在重新查证并输出修正版 ---")
+            answer_header_shown = False
+            active_field = None
+            risk_tips_header_shown = False
+            active_tip_index = None
+            has_streamed_text = False
+
+        elif ev.type == "finish":
+            finish_ev = ev
+            close_thinking()
+            close_answer_line()
+            answer = ev.answer
+            context = ev.context
+            report = ev.report
+            if answer is None or context is None or report is None:
+                raise RuntimeError("finish 事件缺少完整结果对象")
+
+            if not answer_header_shown:
+                wl("-" * 88)
+                wl("【2. DeepSeek 结构化法律回答】")
+                answer_header_shown = True
+                if answer.is_out_of_scope and answer.out_of_scope_reason:
+                    wl(f"\n● 拒答原因：\n{answer.out_of_scope_reason}")
+                if answer.conclusion:
+                    wl(f"\n● 结论摘要：\n{answer.conclusion}")
+                if answer.analysis:
+                    wl(f"\n● 法律分析：\n{answer.analysis}")
+                if answer.risk_tips:
+                    wl("\n● 实务风险与边界提示：")
+                    for t in answer.risk_tips:
+                        wl(f"  - {t}")
+
+            if answer.citations:
+                wl("\n● 核心法律依据：")
+                for c in answer.citations:
+                    wl(f"  [{c.evidence_id}] {c.citation}\n      规定：\"{c.verbatim_quote}\"")
+
+            status = "超出法规库边界拒答" if answer.is_out_of_scope else "正常作答"
+            tok_str = f"{answer.prompt_tokens}/{answer.completion_tokens}"
+            if answer.reasoning_tokens is not None:
+                tok_str += f" (含思考 {answer.reasoning_tokens})"
+            wl(
+                f"\n[状态：{status} | 模型：{answer.model_name} | 耗时：{answer.latency_ms}ms | "
+                f"tokens(prompt/completion)：{tok_str}]"
+            )
+
+            if show_prompt:
+                wl("-" * 88)
+                wl("【完整多轮对话（messages）】")
+                _print_messages(list(generator.last_messages), out_stream=stream)
+
+            wl("-" * 88)
+            wl("【3. 引用与防错位审计报告（Python Verifier）】")
+            wl("[PASS 零幻觉/零错位核验通过]" if report.passed else "[FAIL 检出引用异常]")
+            for c in report.citation_checks:
+                wl(f"  依据 [{c.evidence_id}] {c.citation}: [{c.status}] {c.message}")
+            inline_non_pass = [c for c in report.inline_checks if c.status != "PASS"]
+            inline_pass = len(report.inline_checks) - len(inline_non_pass)
+            wl(f"  正文内联引用：通过 {inline_pass} 处，异常 {len(inline_non_pass)} 处")
+            for c in inline_non_pass:
+                wl(f"    [{c.status}] {c.message}")
+
+            if history_path is not None:
+                saved = append_qa_history(
+                    history_path, query=query, context=context, answer=answer, report=report
+                )
+                wl(f"💾 本次问答已保存至: {saved}")
+            wl("=" * 88)
+
+    if finish_ev is None or finish_ev.answer is None or finish_ev.context is None or finish_ev.report is None:
+        raise RuntimeError("流式生成未返回最终 finish 事件")
+    return {
+        "query": query,
+        "context": finish_ev.context,
+        "messages": list(generator.last_messages),
+        "answer": finish_ev.answer,
+        "report": finish_ev.report,
+    }
 
 
 def print_run(
@@ -180,9 +417,11 @@ def main() -> int:
     parser.add_argument("--model", type=str, default=None, help="默认 deepseek-flash，可改为 deepseek-chat 等")
     parser.add_argument("--reasoning-effort", choices=["none", "low", "high", "max"], default="high")
     parser.add_argument("--no-thinking", action="store_true", help="关闭深度思考模式")
-    parser.add_argument("--show-thinking", action="store_true", help="打印模型的思考过程 reasoning_content")
+    parser.add_argument("--show-thinking", action="store_true", help="实时展开打印模型的思考过程 reasoning_content")
     parser.add_argument("--show-prompt", action="store_true", help="打印完整多轮 messages（含工具调用与工具返回）")
     parser.add_argument("--no-retrieval-summary", action="store_true")
+    parser.add_argument("--no-stream", action="store_true", help="关闭实时流式输出，使用整块批处理打印")
+    parser.add_argument("--sse", action="store_true", help="按标准 SSE (event/data) 帧格式实时输出事件流")
     parser.add_argument("--json", action="store_true", dest="as_json")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--max-tool-rounds", type=int, default=4, help="模型最多自主调用工具的轮数")
@@ -211,24 +450,49 @@ def main() -> int:
     )
 
     def handle(q: str) -> None:
-        out = run_qa(pipeline, generator, q, db_path=db_path)
-        saved: Path | None = None
-        if not args.no_save_history:
-            saved = append_qa_history(
-                args.history_file, query=q, context=out["context"], answer=out["answer"], report=out["report"]
-            )
-        if args.as_json:
-            print(json.dumps(
-                {"query": q, "context": out["context"].to_dict(), "answer": out["answer"].to_dict(),
-                 "report": out["report"].to_dict()}, ensure_ascii=False, indent=2))
-        else:
-            print_run(
-                out,
-                show_prompt=args.show_prompt,
-                show_thinking=args.show_thinking,
-                show_retrieval=not args.no_retrieval_summary,
-                history_path=saved,
-            )
+        if args.sse:
+            pool = EvidencePool()
+            tool_executor = LegalToolExecutor(pipeline, pool)
+            for ev in generator.generate_stream(q, tool_executor=tool_executor, db_path=db_path):
+                sys.stdout.write(ev.to_sse())
+                sys.stdout.flush()
+                if ev.type == "finish" and not args.no_save_history and ev.answer and ev.context and ev.report:
+                    append_qa_history(
+                        args.history_file, query=q, context=ev.context, answer=ev.answer, report=ev.report
+                    )
+            return
+
+        if args.as_json or args.no_stream:
+            out = run_qa(pipeline, generator, q, db_path=db_path)
+            saved: Path | None = None
+            if not args.no_save_history:
+                saved = append_qa_history(
+                    args.history_file, query=q, context=out["context"], answer=out["answer"], report=out["report"]
+                )
+            if args.as_json:
+                print(json.dumps(
+                    {"query": q, "context": out["context"].to_dict(), "answer": out["answer"].to_dict(),
+                     "report": out["report"].to_dict()}, ensure_ascii=False, indent=2))
+            else:
+                print_run(
+                    out,
+                    show_prompt=args.show_prompt,
+                    show_thinking=args.show_thinking,
+                    show_retrieval=not args.no_retrieval_summary,
+                    history_path=saved,
+                )
+            return
+
+        stream_qa_cli(
+            pipeline,
+            generator,
+            q,
+            db_path=db_path,
+            show_prompt=args.show_prompt,
+            show_thinking=args.show_thinking,
+            show_retrieval=not args.no_retrieval_summary,
+            history_path=None if args.no_save_history else args.history_file,
+        )
 
     if args.query:
         handle(args.query)

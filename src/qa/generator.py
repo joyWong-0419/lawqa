@@ -1,15 +1,16 @@
-"""Agentic legal QA generator: DeepSeek (OpenAI SDK) + tool calling + verifier self-correction.
+"""Agentic legal QA generator: DeepSeek (OpenAI SDK) + unified streaming + tool calling + verifier self-correction.
 
-How one question flows through `DeepSeekQAGenerator.generate()`:
+How one question flows through `DeepSeekQAGenerator.generate_stream()` (and `generate()`):
 1. messages = [system prompt, user question]            (NO pre-retrieved cards any more)
-2. Agent loop (<= max_tool_rounds):
-     model thinks -> may return `tool_calls` (search_laws / get_article)
-     -> LegalToolExecutor runs them against the local retrieval pipeline
-     -> real law cards ([E1], [E2]...) go back as `tool` messages -> model continues
-     -> no more tool_calls => final JSON answer
-3. Verifier self-correction (<= max_verify_retries): if verify_answer() finds an unverified citation /
-   misaligned quote / wrong number, feed the errors back so the model can re-check with tools and fix it.
-4. Everything is packed into a GeneratedAnswer (with tool trace, tokens, reasoning).
+2. Streaming agent loop (<= max_tool_rounds):
+     model streams thinking (`reasoning_delta`) -> may emit `tool_calls` (search_laws / get_article)
+     -> emits `tool_call` -> LegalToolExecutor runs against the local retrieval pipeline
+     -> emits `source` with real law cards ([E1], [E2]...) -> returns `tool` messages -> model continues
+     -> no more tool_calls => streams final JSON parsed incrementally via `jiter` (`field_delta` / `partial_answer`)
+3. Verifier self-correction (<= max_verify_retries): emits `verify_result`; if verify_answer() finds an
+   unverified citation / misaligned quote / wrong number, emits `repair_start` and feeds errors back so
+   the model can re-check with tools and fix it.
+4. Converges with `finish` event containing the validated GeneratedAnswer, BuiltContext, and VerificationReport.
 
 DeepSeek thinking-mode rules honoured here:
 - when `tools` are sent, every earlier assistant message must carry its `reasoning_content` (else HTTP 400)
@@ -19,6 +20,8 @@ DeepSeek thinking-mode rules honoured here:
 
 from __future__ import annotations
 
+from collections.abc import Generator, Iterator
+import copy
 import json
 import os
 import re
@@ -27,6 +30,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+import jiter
 from openai import OpenAI
 
 from src.retrieval.providers import load_dotenv_if_present
@@ -45,18 +49,27 @@ SYSTEM_PROMPT = """你是中国民商事合同法律问答助手。本地法规�
   "is_out_of_scope": false,
   "out_of_scope_reason": "",
   "conclusion": "核心结论",
+  "analysis": "法律论证与适用分析",
+  "risk_tips": ["实务风险或法规边界提示"],
   "citations": [
     {
       "evidence_id": "E1",
       "citation": "《民法典》第X条",
       "verbatim_quote": "正文中实际援引的该条原文原句（从[E1]逐字摘录，勿改写；未在正文引用的卡片勿列入）"
     }
-  ],
-  "analysis": "法律论证与适用分析",
-  "risk_tips": ["实务风险或法规边界提示"]
+  ]
 }"""
 
 FINAL_JSON_REQUEST = "工具查证阶段结束，请立即基于目前已查证的法条证据卡片，按系统要求输出最终合法的 json 对象。"
+
+_ANSWER_SCHEMA_KEYS = {
+    "is_out_of_scope",
+    "out_of_scope_reason",
+    "conclusion",
+    "analysis",
+    "risk_tips",
+    "citations",
+}
 
 
 def build_user_prompt(query: str) -> str:
@@ -97,6 +110,28 @@ class GeneratedAnswer:
         return d
 
 
+@dataclass
+class QAStreamEvent:
+    """Typed streaming event emitted by `DeepSeekQAGenerator.generate_stream()`.
+
+    `data` is always JSON-serializable (safe for `to_sse()` / FastAPI SSE).
+    Python callers can also read typed `.answer`, `.context`, and `.report` on
+    `verify_result` and `finish` events.
+    """
+
+    type: str
+    data: dict[str, Any] = field(default_factory=dict)
+    answer: GeneratedAnswer | None = None
+    context: Any = None  # BuiltContext on "finish"
+    report: Any = None  # VerificationReport on "verify_result" and "finish"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"type": self.type, "data": self.data}
+
+    def to_sse(self) -> str:
+        return f"event: {self.type}\ndata: {json.dumps(self.data, ensure_ascii=False)}\n\n"
+
+
 def _strip_fences(content: str) -> str:
     return re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip(), flags=re.IGNORECASE)
 
@@ -117,6 +152,110 @@ def _extract_json_dict(content: str) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError("模型输出 JSON 顶层不是对象")
     return data
+
+
+def _parse_partial_json_dict(raw: str) -> dict[str, Any] | None:
+    """Incrementally parse an in-flight JSON object prefix via `jiter`."""
+    if not raw:
+        return None
+    cleaned = re.sub(r"^```(?:json)?\s*", "", raw.lstrip(), flags=re.IGNORECASE)
+    start = cleaned.find("{")
+    if start < 0:
+        return None
+    candidate = cleaned[start:]
+    try:
+        obj = jiter.from_json(candidate.encode("utf-8"), partial_mode="trailing-strings")
+    except ValueError:
+        end = candidate.rfind("}")
+        if end <= 0:
+            return None
+        try:
+            obj = jiter.from_json(candidate[: end + 1].encode("utf-8"), partial_mode="trailing-strings")
+        except ValueError:
+            return None
+    if not isinstance(obj, dict) or not (_ANSWER_SCHEMA_KEYS & obj.keys()):
+        return None
+    return obj
+
+
+class _PartialAnswerDiffer:
+    """Computes monotonic `field_delta` and `partial_answer` events from partial JSON dicts."""
+
+    def __init__(self, *, round_idx: int, attempt: int) -> None:
+        self.round_idx = round_idx
+        self.attempt = attempt
+        self.emitted_str: dict[str, str] = {
+            "out_of_scope_reason": "",
+            "conclusion": "",
+            "analysis": "",
+        }
+        self.emitted_tips: list[str] = []
+        self.last_snapshot: dict[str, Any] | None = None
+
+    def feed(self, partial: dict[str, Any]) -> list[QAStreamEvent]:
+        events: list[QAStreamEvent] = []
+        for fname in ("out_of_scope_reason", "conclusion", "analysis"):
+            val = partial.get(fname)
+            if isinstance(val, str):
+                prev = self.emitted_str[fname]
+                if len(val) > len(prev) and val.startswith(prev):
+                    self.emitted_str[fname] = val
+                    events.append(
+                        QAStreamEvent(
+                            "field_delta",
+                            {
+                                "round": self.round_idx,
+                                "attempt": self.attempt,
+                                "field": fname,
+                                "delta": val[len(prev) :],
+                                "index": None,
+                            },
+                        )
+                    )
+
+        tips_raw = partial.get("risk_tips")
+        if isinstance(tips_raw, str):
+            tips_list: list[Any] = [tips_raw] if tips_raw else []
+        elif isinstance(tips_raw, list):
+            tips_list = tips_raw
+        else:
+            tips_list = []
+
+        for idx, item in enumerate(tips_list):
+            if not isinstance(item, str):
+                continue
+            while len(self.emitted_tips) <= idx:
+                self.emitted_tips.append("")
+            prev = self.emitted_tips[idx]
+            if len(item) > len(prev) and item.startswith(prev):
+                self.emitted_tips[idx] = item
+                events.append(
+                    QAStreamEvent(
+                        "field_delta",
+                        {
+                            "round": self.round_idx,
+                            "attempt": self.attempt,
+                            "field": "risk_tips",
+                            "delta": item[len(prev) :],
+                            "index": idx,
+                        },
+                    )
+                )
+
+        if partial != self.last_snapshot:
+            snap = copy.deepcopy(partial)
+            self.last_snapshot = snap
+            events.append(
+                QAStreamEvent(
+                    "partial_answer",
+                    {
+                        "round": self.round_idx,
+                        "attempt": self.attempt,
+                        "partial": copy.deepcopy(snap),
+                    },
+                )
+            )
+        return events
 
 
 def parse_answer_json(data: dict[str, Any]) -> GeneratedAnswer:
@@ -156,7 +295,7 @@ ChatFn = Callable[..., dict[str, Any]]
 
 
 class DeepSeekQAGenerator:
-    """Agentic QA generator on the official OpenAI SDK pointed at DeepSeek."""
+    """Agentic QA generator on the official OpenAI SDK pointed at DeepSeek (unified streaming core)."""
 
     def __init__(
         self,
@@ -208,19 +347,44 @@ class DeepSeekQAGenerator:
     def _thinking_enabled(self) -> bool:
         return self.thinking or "reasoner" in self.model.lower()
 
-    def _call_chat(
+    def _stream_chat_turn(
         self,
         messages: list[dict[str, Any]],
         *,
         tools: list[dict[str, Any]] | None = None,
         force_json: bool = False,
-    ) -> dict[str, Any]:
-        """One model call; returns {"content", "reasoning_content", "tool_calls", "usage"}."""
+        round_idx: int,
+        attempt: int,
+    ) -> Generator[QAStreamEvent, None, tuple[dict[str, Any], _PartialAnswerDiffer]]:
+        """Run one streaming model call; yields QAStreamEvents and returns (resp_dict, differ)."""
+        differ = _PartialAnswerDiffer(round_idx=round_idx, attempt=attempt)
+
         if self.chat_fn is not None:
-            return self.chat_fn(messages, tools=tools, force_json=force_json)
+            resp = self.chat_fn(messages, tools=tools, force_json=force_json)
+            reasoning = resp.get("reasoning_content") or ""
+            for i in range(0, len(reasoning), 16):
+                yield QAStreamEvent(
+                    "reasoning_delta",
+                    {"round": round_idx, "attempt": attempt, "delta": reasoning[i : i + 16]},
+                )
+            if not (resp.get("tool_calls") or []):
+                content = resp.get("content") or ""
+                buf_parts: list[str] = []
+                for i in range(0, len(content), 12):
+                    buf_parts.append(content[i : i + 12])
+                    partial = _parse_partial_json_dict("".join(buf_parts))
+                    if partial is not None:
+                        for ev in differ.feed(partial):
+                            yield ev
+            return resp, differ
 
         client = self._get_client()
-        create_kwargs: dict[str, Any] = {"model": self.model, "messages": messages, "stream": False}
+        create_kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }
         if tools:
             create_kwargs["tools"] = tools  # tool_choice stays default "auto"
         elif force_json:
@@ -237,33 +401,80 @@ class DeepSeekQAGenerator:
                 create_kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
             create_kwargs["temperature"] = self.temperature
 
-        response = client.chat.completions.create(**create_kwargs)
-        msg = response.choices[0].message
+        stream = client.chat.completions.create(**create_kwargs)
+
+        reasoning_parts: list[str] = []
+        content_parts: list[str] = []
+        tool_calls_by_idx: dict[int, dict[str, Any]] = {}
+        usage: dict[str, Any] = {}
+
+        for chunk in stream:
+            u = getattr(chunk, "usage", None)
+            if u is not None:
+                usage["prompt_tokens"] = getattr(u, "prompt_tokens", None)
+                usage["completion_tokens"] = getattr(u, "completion_tokens", None)
+                details = getattr(u, "completion_tokens_details", None)
+                if details is not None:
+                    usage["reasoning_tokens"] = getattr(details, "reasoning_tokens", None)
+
+            choices = getattr(chunk, "choices", None) or []
+            if not choices:
+                continue
+            delta = choices[0].delta
+
+            r_piece = getattr(delta, "reasoning_content", None) or ""
+            if r_piece:
+                reasoning_parts.append(r_piece)
+                yield QAStreamEvent(
+                    "reasoning_delta",
+                    {"round": round_idx, "attempt": attempt, "delta": r_piece},
+                )
+
+            tc_deltas = getattr(delta, "tool_calls", None) or []
+            for tc_delta in tc_deltas:
+                idx = getattr(tc_delta, "index", 0)
+                idx = 0 if idx is None else int(idx)
+                entry = tool_calls_by_idx.setdefault(
+                    idx,
+                    {"id": "", "type": "function", "function": {"name": "", "arguments": ""}},
+                )
+                tc_id = getattr(tc_delta, "id", None)
+                if tc_id:
+                    entry["id"] = tc_id
+                fn = getattr(tc_delta, "function", None)
+                if fn is not None:
+                    fn_name = getattr(fn, "name", None)
+                    if fn_name:
+                        entry["function"]["name"] += fn_name
+                    fn_args = getattr(fn, "arguments", None)
+                    if fn_args:
+                        entry["function"]["arguments"] += fn_args
+
+            c_piece = getattr(delta, "content", None) or ""
+            if c_piece:
+                content_parts.append(c_piece)
+                if not tool_calls_by_idx:
+                    partial = _parse_partial_json_dict("".join(content_parts))
+                    if partial is not None:
+                        for ev in differ.feed(partial):
+                            yield ev
 
         tool_calls: list[dict[str, Any]] = []
-        for tc in getattr(msg, "tool_calls", None) or []:
-            tool_calls.append(
-                {
-                    "id": tc.id,
-                    "type": "function",
-                    "function": {"name": tc.function.name, "arguments": tc.function.arguments or "{}"},
-                }
-            )
+        for idx in sorted(tool_calls_by_idx):
+            entry = tool_calls_by_idx[idx]
+            if not entry["function"]["arguments"]:
+                entry["function"]["arguments"] = "{}"
+            tool_calls.append(entry)
 
-        usage: dict[str, Any] = {}
-        if response.usage is not None:
-            usage["prompt_tokens"] = response.usage.prompt_tokens
-            usage["completion_tokens"] = response.usage.completion_tokens
-            details = getattr(response.usage, "completion_tokens_details", None)
-            if details is not None:
-                usage["reasoning_tokens"] = getattr(details, "reasoning_tokens", None)
-
-        return {
-            "content": msg.content or "",
-            "reasoning_content": getattr(msg, "reasoning_content", None) or "",
-            "tool_calls": tool_calls,
-            "usage": usage,
-        }
+        return (
+            {
+                "content": "".join(content_parts),
+                "reasoning_content": "".join(reasoning_parts),
+                "tool_calls": tool_calls,
+                "usage": usage,
+            },
+            differ,
+        )
 
     @staticmethod
     def _add_usage(totals: dict[str, Any], usage: dict[str, Any]) -> None:
@@ -272,19 +483,37 @@ class DeepSeekQAGenerator:
             if val is not None:
                 totals[key] = (totals.get(key) or 0) + val
 
+    @staticmethod
+    def _safe_parse_tool_args(raw_arguments: str | dict[str, Any]) -> dict[str, Any]:
+        if isinstance(raw_arguments, dict):
+            return raw_arguments
+        try:
+            parsed = json.loads(raw_arguments or "{}")
+            return parsed if isinstance(parsed, dict) else {}
+        except json.JSONDecodeError:
+            return {}
+
     # ------------------------------------------------------------------ agent loop
-    def _run_agent_loop(
+    def _run_agent_loop_stream(
         self,
         messages: list[dict[str, Any]],
         tool_executor: LegalToolExecutor,
         *,
         max_rounds: int,
         state: dict[str, Any],
-    ) -> dict[str, Any]:
+        attempt: int,
+    ) -> Generator[QAStreamEvent, None, dict[str, Any]]:
         """Let the model call tools until it produces the final JSON. Mutates `messages`."""
         for _ in range(max_rounds):
             state["round"] += 1
-            resp = self._call_chat(messages, tools=LEGAL_TOOLS_SCHEMA)
+            round_idx = state["round"]
+            resp, differ = yield from self._stream_chat_turn(
+                messages,
+                tools=LEGAL_TOOLS_SCHEMA,
+                force_json=False,
+                round_idx=round_idx,
+                attempt=attempt,
+            )
             self._add_usage(state["usage"], resp.get("usage") or {})
             if resp.get("reasoning_content"):
                 state["reasoning_parts"].append(resp["reasoning_content"])
@@ -297,22 +526,82 @@ class DeepSeekQAGenerator:
                 assistant_msg["tool_calls"] = tool_calls
                 messages.append(assistant_msg)
                 for tc in tool_calls:
-                    text, _ = tool_executor.execute(
-                        tc["function"]["name"], tc["function"]["arguments"], round_idx=state["round"]
+                    args_preview = self._safe_parse_tool_args(tc["function"]["arguments"])
+                    yield QAStreamEvent(
+                        "tool_call",
+                        {
+                            "round": round_idx,
+                            "attempt": attempt,
+                            "tool_call_id": tc["id"],
+                            "tool_name": tc["function"]["name"],
+                            "arguments": args_preview,
+                        },
+                    )
+                    text, record = tool_executor.execute(
+                        tc["function"]["name"], tc["function"]["arguments"], round_idx=round_idx
+                    )
+                    new_cards = [
+                        {
+                            "evidence_id": c.evidence_id,
+                            "version_id": c.version_id,
+                            "citation": c.citation,
+                            "hierarchy_label": c.hierarchy_label,
+                            "base_effective_from": c.base_effective_from,
+                            "text": c.text,
+                        }
+                        for eid in record.new_evidence_ids
+                        if (c := tool_executor.pool.card_by_id.get(eid)) is not None
+                    ]
+                    yield QAStreamEvent(
+                        "source",
+                        {
+                            "round": round_idx,
+                            "attempt": attempt,
+                            "tool_name": record.tool_name,
+                            "arguments": record.arguments,
+                            "latency_ms": record.latency_ms,
+                            "note": record.note,
+                            "new_cards": new_cards,
+                            "reused_evidence_ids": list(record.reused_evidence_ids),
+                            "has_construction_conflict_pair": tool_executor.pool.has_construction_conflict_pair,
+                        },
                     )
                     messages.append({"role": "tool", "tool_call_id": tc["id"], "content": text})
                 continue
 
             messages.append(assistant_msg)
             try:
-                return _extract_json_dict(resp.get("content") or "")
+                parsed = _extract_json_dict(resp.get("content") or "")
             except ValueError:
                 break  # fall through to forced-JSON synthesis
+            for ev in differ.feed(parsed):
+                yield ev
+            return parsed
 
         # tool budget exhausted (or final text was not JSON): ask for the final JSON without tools
         messages.append({"role": "user", "content": FINAL_JSON_REQUEST})
         state["round"] += 1
-        resp = self._call_chat(messages, tools=None, force_json=True)
+        resp, differ = yield from self._stream_chat_turn(
+            messages,
+            tools=None,
+            force_json=True,
+            round_idx=state["round"],
+            attempt=attempt,
+        )
+        # Guard DeepSeek JSON-mode blank-space edge case: retry once without response_format
+        if not (resp.get("content") or "").strip() and self.chat_fn is None:
+            self._add_usage(state["usage"], resp.get("usage") or {})
+            if resp.get("reasoning_content"):
+                state["reasoning_parts"].append(resp["reasoning_content"])
+            state["round"] += 1
+            resp, differ = yield from self._stream_chat_turn(
+                messages,
+                tools=None,
+                force_json=False,
+                round_idx=state["round"],
+                attempt=attempt,
+            )
+
         self._add_usage(state["usage"], resp.get("usage") or {})
         if resp.get("reasoning_content"):
             state["reasoning_parts"].append(resp["reasoning_content"])
@@ -320,7 +609,10 @@ class DeepSeekQAGenerator:
         if self._thinking_enabled():
             final_msg["reasoning_content"] = resp.get("reasoning_content") or ""
         messages.append(final_msg)
-        return _extract_json_dict(resp.get("content") or "")
+        parsed = _extract_json_dict(resp.get("content") or "")
+        for ev in differ.feed(parsed):
+            yield ev
+        return parsed
 
     @staticmethod
     def _repair_prompt(errors: list[str]) -> str:
@@ -334,30 +626,50 @@ class DeepSeekQAGenerator:
         )
 
     # ------------------------------------------------------------------ public API
-    def generate(
+    def generate_stream(
         self,
         query: str,
         *,
         tool_executor: LegalToolExecutor,
         db_path: Path | str | None = None,
-    ) -> GeneratedAnswer:
+    ) -> Iterator[QAStreamEvent]:
         from .verifier import verify_answer  # local import: verifier imports GeneratedAnswer from this module
 
         t0 = time.perf_counter()
         messages = self.build_initial_messages(query)
         state: dict[str, Any] = {"round": 0, "usage": {}, "reasoning_parts": []}
 
-        parsed = self._run_agent_loop(messages, tool_executor, max_rounds=self.max_tool_rounds, state=state)
+        parsed = yield from self._run_agent_loop_stream(
+            messages, tool_executor, max_rounds=self.max_tool_rounds, state=state, attempt=0
+        )
         answer = parse_answer_json(parsed)
 
         retries = 0
-        while retries < self.max_verify_retries:
-            report = verify_answer(answer, tool_executor.pool.to_built_context(), query=query, db_path=db_path)
-            if report.passed:
+        while True:
+            context = tool_executor.pool.to_built_context()
+            report = verify_answer(answer, context, query=query, db_path=db_path)
+            will_retry = (not report.passed) and (retries < self.max_verify_retries)
+            yield QAStreamEvent(
+                "verify_result",
+                {
+                    "attempt": retries,
+                    "passed": report.passed,
+                    "will_retry": will_retry,
+                    "report": report.to_dict(),
+                },
+                report=report,
+            )
+            if not will_retry:
                 break
             retries += 1
+            yield QAStreamEvent(
+                "repair_start",
+                {"attempt": retries, "errors": list(report.errors)},
+            )
             messages.append({"role": "user", "content": self._repair_prompt(report.errors)})
-            parsed = self._run_agent_loop(messages, tool_executor, max_rounds=2, state=state)
+            parsed = yield from self._run_agent_loop_stream(
+                messages, tool_executor, max_rounds=2, state=state, attempt=retries
+            )
             answer = parse_answer_json(parsed)
 
         usage = state["usage"]
@@ -370,7 +682,33 @@ class DeepSeekQAGenerator:
         answer.tool_calls_trace = [r.to_dict() for r in tool_executor.trace]
         answer.verify_retry_count = retries
         self.last_messages = messages
-        return answer
+
+        yield QAStreamEvent(
+            "finish",
+            {
+                "answer": answer.to_dict(),
+                "context": context.to_dict(),
+                "report": report.to_dict(),
+            },
+            answer=answer,
+            context=context,
+            report=report,
+        )
+
+    def generate(
+        self,
+        query: str,
+        *,
+        tool_executor: LegalToolExecutor,
+        db_path: Path | str | None = None,
+    ) -> GeneratedAnswer:
+        final_answer: GeneratedAnswer | None = None
+        for ev in self.generate_stream(query, tool_executor=tool_executor, db_path=db_path):
+            if ev.type == "finish" and ev.answer is not None:
+                final_answer = ev.answer
+        if final_answer is None:
+            raise RuntimeError("流式生成未返回最终结果")
+        return final_answer
 
 
 class OfflineDemoGenerator:
@@ -408,9 +746,9 @@ class OfflineDemoGenerator:
                 "is_out_of_scope": True,
                 "out_of_scope_reason": "[OFFLINE-DEMO] 未检索到证据。",
                 "conclusion": "[OFFLINE-DEMO] 未检索到证据。",
-                "citations": [],
                 "analysis": "",
                 "risk_tips": [],
+                "citations": [],
             }
         else:
             citation, first_line = found.group(1).strip(), found.group(2).strip()
@@ -418,6 +756,8 @@ class OfflineDemoGenerator:
                 "is_out_of_scope": False,
                 "out_of_scope_reason": "",
                 "conclusion": "[OFFLINE-DEMO] 离线演示模式，未调用大模型，仅摘录首条证据。",
+                "analysis": f"[OFFLINE-DEMO] 首条证据为{citation}。",
+                "risk_tips": ["[OFFLINE-DEMO] 本输出非真实模型回答。"],
                 "citations": [
                     {
                         "evidence_id": "E1",
@@ -425,8 +765,6 @@ class OfflineDemoGenerator:
                         "verbatim_quote": first_line.split("。")[0],
                     }
                 ],
-                "analysis": f"[OFFLINE-DEMO] 首条证据为{citation}。",
-                "risk_tips": ["[OFFLINE-DEMO] 本输出非真实模型回答。"],
             }
         return {
             "content": json.dumps(payload, ensure_ascii=False),

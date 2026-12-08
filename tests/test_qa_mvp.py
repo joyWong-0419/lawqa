@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -247,18 +248,44 @@ class TestLegalToolExecutor(unittest.TestCase):
         self.assertIn("[E1]", text)
 
 
-def _fake_response(content="", reasoning="", tool_calls=None, usage=(100, 80, 50)):
-    msg = SimpleNamespace(content=content, reasoning_content=reasoning, tool_calls=tool_calls)
+def _fake_tool_call(call_id: str, name: str, args: dict):
+    return {"id": call_id, "name": name, "arguments": json.dumps(args, ensure_ascii=False)}
+
+
+def _fake_stream(content="", reasoning="", tool_calls=None, usage=(100, 80, 50), chunk_size: int = 7):
+    """Yield realistic OpenAI-SDK streaming chunks (reasoning, fragmented tool_calls, content, final usage)."""
+    chunks = []
+    for i in range(0, len(reasoning), chunk_size):
+        delta = SimpleNamespace(reasoning_content=reasoning[i : i + chunk_size], content=None, tool_calls=None)
+        chunks.append(SimpleNamespace(choices=[SimpleNamespace(delta=delta)], usage=None))
+
+    for idx, tc in enumerate(tool_calls or []):
+        args = tc["arguments"]
+        parts = [args[i : i + chunk_size] for i in range(0, len(args), chunk_size)] or [""]
+        for p_idx, piece in enumerate(parts):
+            tc_delta = SimpleNamespace(
+                index=idx,
+                id=tc["id"] if p_idx == 0 else None,
+                function=SimpleNamespace(
+                    name=tc["name"] if p_idx == 0 else None,
+                    arguments=piece,
+                ),
+            )
+            delta = SimpleNamespace(reasoning_content=None, content=None, tool_calls=[tc_delta])
+            chunks.append(SimpleNamespace(choices=[SimpleNamespace(delta=delta)], usage=None))
+
+    for i in range(0, len(content), chunk_size):
+        delta = SimpleNamespace(reasoning_content=None, content=content[i : i + chunk_size], tool_calls=None)
+        chunks.append(SimpleNamespace(choices=[SimpleNamespace(delta=delta)], usage=None))
+
     u = SimpleNamespace(
         prompt_tokens=usage[0],
         completion_tokens=usage[1],
         completion_tokens_details=SimpleNamespace(reasoning_tokens=usage[2]),
     )
-    return SimpleNamespace(choices=[SimpleNamespace(message=msg)], usage=u)
-
-
-def _fake_tool_call(call_id: str, name: str, args: dict):
-    return SimpleNamespace(id=call_id, function=SimpleNamespace(name=name, arguments=json.dumps(args, ensure_ascii=False)))
+    # Final include_usage chunk has choices=[]
+    chunks.append(SimpleNamespace(choices=[], usage=u))
+    return iter(chunks)
 
 
 def _install_fake_client(gen, responses: list, captured: list):
@@ -275,9 +302,9 @@ def _answer_payload(quote: str, **kw) -> str:
         "is_out_of_scope": False,
         "out_of_scope_reason": "",
         "conclusion": "结论",
-        "citations": [{"evidence_id": "E1", "citation": "《民法典》第807条", "verbatim_quote": quote}],
         "analysis": "分析",
         "risk_tips": [],
+        "citations": [{"evidence_id": "E1", "citation": "《民法典》第807条", "verbatim_quote": quote}],
     }
     payload.update(kw)
     return json.dumps(payload, ensure_ascii=False)
@@ -290,12 +317,12 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         quote = _quote(_ctx(), VID_807)
         captured: list = []
         responses = [
-            _fake_response(
+            _fake_stream(
                 reasoning="需要核实第807条原文",
                 tool_calls=[_fake_tool_call("call_1", "get_article",
                                             {"law_name": "民法典", "article_no": "807", "include_related": False})],
             ),
-            _fake_response(content=_answer_payload(quote), reasoning="核对完毕"),
+            _fake_stream(content=_answer_payload(quote), reasoning="核对完毕"),
         ]
         gen = DeepSeekQAGenerator(api_key="sk-test")
         _install_fake_client(gen, responses, captured)
@@ -307,7 +334,8 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         self.assertIn("tools", first)
         self.assertNotIn("response_format", first)
         self.assertNotIn("tool_choice", first)
-        self.assertEqual(first["stream"], False)
+        self.assertIs(first["stream"], True)
+        self.assertEqual(first["stream_options"], {"include_usage": True})
         self.assertEqual(first["reasoning_effort"], "high")
         self.assertEqual(first["extra_body"], {"thinking": {"type": "enabled"}})
         self.assertNotIn("temperature", first)
@@ -337,13 +365,14 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         captured: list = []
         refusal = json.dumps(
             {"is_out_of_scope": True, "out_of_scope_reason": "劳动法不在库内", "conclusion": "超出范围",
-             "citations": [], "analysis": "", "risk_tips": []}, ensure_ascii=False)
+             "analysis": "", "risk_tips": [], "citations": []}, ensure_ascii=False)
         gen = DeepSeekQAGenerator(api_key="sk-test", thinking=False, max_verify_retries=0)
-        _install_fake_client(gen, [_fake_response(content=refusal)], captured)
+        _install_fake_client(gen, [_fake_stream(content=refusal)], captured)
         ans = gen.generate("劳动合同解除补偿怎么算？", tool_executor=LegalToolExecutor(_pipeline()), db_path=DB_PATH)
         self.assertEqual(captured[0]["extra_body"], {"thinking": {"type": "disabled"}})
         self.assertEqual(captured[0]["temperature"], 0.1)
         self.assertNotIn("reasoning_effort", captured[0])
+        self.assertIs(captured[0]["stream"], True)
         self.assertTrue(ans.is_out_of_scope)
         self.assertEqual(ans.tool_calls_trace, [])
 
@@ -352,10 +381,10 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
 
         quote = _quote(_ctx(), VID_807)
         captured: list = []
-        call = lambda i: _fake_response(  # noqa: E731
+        call = lambda i: _fake_stream(  # noqa: E731
             tool_calls=[_fake_tool_call(f"c{i}", "get_article",
                                         {"law_name": "民法典", "article_no": "807", "include_related": False})])
-        responses = [call(1), call(2), _fake_response(content=_answer_payload(quote))]
+        responses = [call(1), call(2), _fake_stream(content=_answer_payload(quote))]
         gen = DeepSeekQAGenerator(api_key="sk-test", max_tool_rounds=2, max_verify_retries=0)
         _install_fake_client(gen, responses, captured)
         ans = gen.generate("问题", tool_executor=LegalToolExecutor(_pipeline()), db_path=DB_PATH)
@@ -371,12 +400,12 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         captured: list = []
         responses = [
             # turn 1: model cites from memory without any tool call -> verifier must reject
-            _fake_response(content=_answer_payload(quote, conclusion="根据《民法典》第807条可以优先受偿。")),
+            _fake_stream(content=_answer_payload(quote, conclusion="根据《民法典》第807条可以优先受偿。")),
             # turn 2 (after repair prompt): model verifies via tool
-            _fake_response(tool_calls=[_fake_tool_call("c1", "get_article",
-                                                       {"law_name": "民法典", "article_no": "807", "include_related": False})]),
+            _fake_stream(tool_calls=[_fake_tool_call("c1", "get_article",
+                                                     {"law_name": "民法典", "article_no": "807", "include_related": False})]),
             # turn 3: grounded final answer
-            _fake_response(content=_answer_payload(quote, conclusion="根据《民法典》第807条可以优先受偿。")),
+            _fake_stream(content=_answer_payload(quote, conclusion="根据《民法典》第807条可以优先受偿。")),
         ]
         gen = DeepSeekQAGenerator(api_key="sk-test")
         _install_fake_client(gen, responses, captured)
@@ -389,6 +418,119 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         self.assertIn("未通过法条核验", repair_msg["content"])
         rep = verify_answer(ans, ex.pool.to_built_context(), db_path=DB_PATH)
         self.assertTrue(rep.passed, rep.errors)
+
+
+class TestStreamingEventsAndPartialJson(unittest.TestCase):
+    def test_event_sequence_field_deltas_partial_snapshots_and_sse(self) -> None:
+        from src.qa.generator import DeepSeekQAGenerator
+
+        quote = _quote(_ctx(), VID_807)
+        conclusion_txt = '依据《民法典》第807条，承包人享有“优先受偿权”。'
+        analysis_txt = "第一段分析。\n第二段结合实务展开说明。"
+        tips_list = ["注意18个月行使期限。", "停工窝工损失不享有优先受偿权。"]
+        payload = _answer_payload(
+            quote,
+            conclusion=conclusion_txt,
+            analysis=analysis_txt,
+            risk_tips=tips_list,
+        )
+        captured: list = []
+        responses = [
+            _fake_stream(
+                reasoning="先调取民法典第807条原文核对。",
+                tool_calls=[_fake_tool_call("tc_1", "get_article",
+                                            {"law_name": "民法典", "article_no": "807", "include_related": False})],
+                chunk_size=5,
+            ),
+            _fake_stream(
+                reasoning="已获取[E1]，开始组织结构化回答。",
+                content="```json\n" + payload + "\n```",
+                chunk_size=5,
+            ),
+        ]
+        gen = DeepSeekQAGenerator(api_key="sk-test")
+        _install_fake_client(gen, responses, captured)
+        ex = LegalToolExecutor(_pipeline())
+
+        events = list(gen.generate_stream("优先受偿权怎么行使？", tool_executor=ex, db_path=DB_PATH))
+        types = [e.type for e in events]
+
+        # Key lifecycle phases appear in order
+        first_idx = lambda t: types.index(t)  # noqa: E731
+        self.assertLess(first_idx("reasoning_delta"), first_idx("tool_call"))
+        self.assertLess(first_idx("tool_call"), first_idx("source"))
+        self.assertLess(first_idx("source"), first_idx("field_delta"))
+        self.assertLess(first_idx("field_delta"), first_idx("verify_result"))
+        self.assertEqual(types[-1], "finish")
+
+        # Monotonic field_delta reconstruction matches final GeneratedAnswer exactly
+        recon_str: dict[str, list[str]] = {"conclusion": [], "analysis": []}
+        recon_tips: dict[int, list[str]] = {}
+        for ev in events:
+            if ev.type == "field_delta":
+                f = ev.data["field"]
+                if f in recon_str:
+                    recon_str[f].append(ev.data["delta"])
+                elif f == "risk_tips":
+                    recon_tips.setdefault(ev.data["index"], []).append(ev.data["delta"])
+
+        finish_ev = events[-1]
+        assert finish_ev.answer is not None
+        assert finish_ev.report is not None
+        self.assertTrue(finish_ev.report.passed, finish_ev.report.errors)
+        self.assertEqual("".join(recon_str["conclusion"]), conclusion_txt)
+        self.assertEqual("".join(recon_str["analysis"]), analysis_txt)
+        self.assertEqual(["".join(recon_tips[i]) for i in sorted(recon_tips)], tips_list)
+
+        # Partial answer snapshots grow progressively
+        partials = [e.data["partial"] for e in events if e.type == "partial_answer"]
+        self.assertGreater(len(partials), 3)
+        self.assertEqual(partials[-1]["conclusion"], conclusion_txt)
+
+        # Every single event formats cleanly as SSE with valid JSON data
+        for ev in events:
+            sse = ev.to_sse()
+            self.assertTrue(sse.startswith(f"event: {ev.type}\ndata: "))
+            self.assertTrue(sse.endswith("\n\n"))
+            data_line = sse.splitlines()[1][len("data: ") :]
+            parsed_data = json.loads(data_line)
+            self.assertEqual(parsed_data, ev.data)
+
+    def test_verifier_repair_stream_events(self) -> None:
+        from src.qa.generator import DeepSeekQAGenerator
+
+        quote = _quote(_ctx(), VID_807)
+        captured: list = []
+        responses = [
+            _fake_stream(content=_answer_payload(quote, conclusion="初稿引用《民法典》第807条。")),
+            _fake_stream(tool_calls=[_fake_tool_call("c1", "get_article",
+                                                     {"law_name": "民法典", "article_no": "807", "include_related": False})]),
+            _fake_stream(content=_answer_payload(quote, conclusion="修正稿引用《民法典》第807条。")),
+        ]
+        gen = DeepSeekQAGenerator(api_key="sk-test")
+        _install_fake_client(gen, responses, captured)
+        ex = LegalToolExecutor(_pipeline())
+
+        events = list(gen.generate_stream("问题", tool_executor=ex, db_path=DB_PATH))
+        verify_evs = [e for e in events if e.type == "verify_result"]
+        repair_evs = [e for e in events if e.type == "repair_start"]
+        self.assertEqual(len(verify_evs), 2)
+        self.assertFalse(verify_evs[0].data["passed"])
+        self.assertTrue(verify_evs[0].data["will_retry"])
+        self.assertTrue(verify_evs[1].data["passed"])
+        self.assertFalse(verify_evs[1].data["will_retry"])
+        self.assertEqual(len(repair_evs), 1)
+        self.assertEqual(repair_evs[0].data["attempt"], 1)
+
+        attempt1_deltas = "".join(
+            e.data["delta"]
+            for e in events
+            if e.type == "field_delta" and e.data["attempt"] == 1 and e.data["field"] == "conclusion"
+        )
+        self.assertEqual(attempt1_deltas, "修正稿引用《民法典》第807条。")
+        self.assertEqual(events[-1].type, "finish")
+        assert events[-1].answer is not None
+        self.assertEqual(events[-1].answer.verify_retry_count, 1)
 
 
 class TestOfflineCliAndHistory(unittest.TestCase):
@@ -424,6 +566,28 @@ class TestOfflineCliAndHistory(unittest.TestCase):
             self.assertTrue(recs[0]["passed"])
             self.assertEqual(len(load_recent_history(path, limit=5)), 2)
             self.assertEqual(load_recent_history(Path(tmp) / "none.jsonl"), [])
+
+    def test_stream_qa_cli_offline_renders_all_sections(self) -> None:
+        from src.qa import OfflineDemoGenerator
+        from src.qa.generator import DeepSeekQAGenerator
+
+        mod = self._load_cli()
+        gen = DeepSeekQAGenerator(chat_fn=OfflineDemoGenerator())
+        buf = io.StringIO()
+        out = mod.stream_qa_cli(
+            _pipeline(),
+            gen,
+            "买卖合同约定的定金超过20%部分有效吗？",
+            db_path=DB_PATH,
+            out_stream=buf,
+        )
+        rendered = buf.getvalue()
+        self.assertTrue(out["report"].passed, out["report"].errors)
+        self.assertIn("search_laws", rendered)
+        self.assertIn("结论摘要", rendered)
+        self.assertIn("法律分析", rendered)
+        self.assertIn("核心法律依据", rendered)
+        self.assertIn("PASS", rendered)
 
 
 if __name__ == "__main__":
