@@ -56,7 +56,7 @@ def _quote(ctx, vid: str, sentence_idx: int = 0) -> str:
 
 
 def _answer(**kw) -> GeneratedAnswer:
-    base = dict(is_out_of_scope=False, conclusion="", analysis="", risk_tips=[], citations=[])
+    base = dict(mode="legal_qa", conclusion="", analysis="", risk_tips=[], citations=[])
     base.update(kw)
     return GeneratedAnswer(**base)
 
@@ -164,13 +164,30 @@ class TestVerifier(unittest.TestCase):
         rep = verify_answer(ans, ctx, query="约定定金30%有效吗", db_path=DB_PATH)
         self.assertTrue(rep.passed, rep.errors)
 
-    def test_out_of_scope_refusal_passes_without_citations(self) -> None:
+    def test_chat_mode_passes_without_citations_but_still_guards_unverified_articles(self) -> None:
         ctx = _ctx()
-        ans = _answer(is_out_of_scope=True, out_of_scope_reason="劳动法不在库内", conclusion="超出法规库覆盖范围，无法回答。")
-        self.assertTrue(verify_answer(ans, ctx, db_path=DB_PATH).passed)
+        greeting = _answer(mode="chat", conclusion="你好！请问有什么民商事合同或担保问题可以帮您？")
+        self.assertTrue(verify_answer(greeting, ctx, db_path=DB_PATH).passed)
+        refusal = _answer(mode="chat", conclusion="劳动争议超出当前法规库覆盖范围，建议另查相关劳动法规。")
+        self.assertTrue(verify_answer(refusal, ctx, db_path=DB_PATH).passed)
+        # Even in chat mode, citing an unretrieved article number must still fail verification
+        cheating = _answer(mode="chat", conclusion="根据《民法典》第586条，定金不得超过20%。")
+        rep = verify_answer(cheating, ctx, db_path=DB_PATH)
+        self.assertFalse(rep.passed)
+        self.assertIn("UNRETRIEVED_ARTICLE", {c.status for c in rep.inline_checks})
 
     def test_normal_answer_without_citations_fails(self) -> None:
         self.assertFalse(verify_answer(_answer(conclusion="随便说说"), _ctx(), db_path=DB_PATH).passed)
+
+    def test_security_system_interpretation_citation_passes(self) -> None:
+        vid_sec_17 = "civil-code-security-system-interpretation-2020:17:v1"
+        ctx = build_evidence_context([_art(vid_sec_17)])
+        ans = _answer(
+            conclusion="根据《民法典担保制度解释》第17条及《中华人民共和国民法典》有关担保制度的解释第17条，担保合同无效按过错承担赔偿责任。",
+            citations=[CitedBasis("E1", "《民法典担保制度解释》第17条", _quote(ctx, vid_sec_17))],
+        )
+        rep = verify_answer(ans, ctx, db_path=DB_PATH)
+        self.assertTrue(rep.passed, rep.errors)
 
 
 
@@ -225,6 +242,17 @@ class TestLegalToolExecutor(unittest.TestCase):
         text2, rec2 = ex.execute("get_article", {"law_name": "建工解释二", "article_no": "17", "include_related": False})
         self.assertIn("第17条", text2)
         self.assertEqual(len(rec2.new_evidence_ids), 1)
+
+        text3, rec3 = ex.execute("get_article", {"law_name": "担保制度解释", "article_no": "第十七条", "include_related": False})
+        self.assertIn("《民法典担保制度解释》第17条", text3)
+        self.assertEqual(len(rec3.new_evidence_ids), 1)
+
+        text4, rec4 = ex.execute(
+            "get_article",
+            {"law_name": "《中华人民共和国民法典》有关担保制度的解释", "article_no": "7", "include_related": False},
+        )
+        self.assertIn("《民法典担保制度解释》第7条", text4)
+        self.assertEqual(len(rec4.new_evidence_ids), 1)
 
     def test_get_article_boundaries(self) -> None:
         ex = LegalToolExecutor(_pipeline())
@@ -299,8 +327,6 @@ def _install_fake_client(gen, responses: list, captured: list):
 
 def _answer_payload(quote: str, **kw) -> str:
     payload = {
-        "is_out_of_scope": False,
-        "out_of_scope_reason": "",
         "conclusion": "结论",
         "analysis": "分析",
         "risk_tips": [],
@@ -363,17 +389,17 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         from src.qa.generator import DeepSeekQAGenerator
 
         captured: list = []
-        refusal = json.dumps(
-            {"is_out_of_scope": True, "out_of_scope_reason": "劳动法不在库内", "conclusion": "超出范围",
-             "analysis": "", "risk_tips": [], "citations": []}, ensure_ascii=False)
+        refusal_text = "劳动合同解除经济补偿属于劳动争议范畴，超出当前民商事合同法规库覆盖范围。"
         gen = DeepSeekQAGenerator(api_key="sk-test", thinking=False, max_verify_retries=0)
-        _install_fake_client(gen, [_fake_stream(content=refusal)], captured)
+        _install_fake_client(gen, [_fake_stream(content=refusal_text)], captured)
         ans = gen.generate("劳动合同解除补偿怎么算？", tool_executor=LegalToolExecutor(_pipeline()), db_path=DB_PATH)
+        self.assertEqual(len(captured), 1)
         self.assertEqual(captured[0]["extra_body"], {"thinking": {"type": "disabled"}})
         self.assertEqual(captured[0]["temperature"], 0.1)
         self.assertNotIn("reasoning_effort", captured[0])
         self.assertIs(captured[0]["stream"], True)
-        self.assertTrue(ans.is_out_of_scope)
+        self.assertEqual(ans.mode, "chat")
+        self.assertEqual(ans.conclusion, refusal_text)
         self.assertEqual(ans.tool_calls_trace, [])
 
     def test_tool_budget_exhausted_falls_back_to_forced_json(self) -> None:
@@ -391,6 +417,8 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         last = captured[2]
         self.assertNotIn("tools", last)
         self.assertEqual(last["response_format"], {"type": "json_object"})
+        self.assertIn("json", last["messages"][-1]["content"].lower())
+        self.assertEqual(ans.mode, "legal_qa")
         self.assertEqual(ans.conclusion, "结论")
 
     def test_verifier_failure_triggers_one_self_correction(self) -> None:
@@ -399,12 +427,12 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         quote = _quote(_ctx(), VID_807)
         captured: list = []
         responses = [
-            # turn 1: model cites from memory without any tool call -> verifier must reject
-            _fake_stream(content=_answer_payload(quote, conclusion="根据《民法典》第807条可以优先受偿。")),
-            # turn 2 (after repair prompt): model verifies via tool
+            # turn 1: model lazily cites from memory in plain text without any tool call -> verifier must reject
+            _fake_stream(content="根据《民法典》第807条，承包人可以主张工程价款优先受偿权。"),
+            # turn 2 (after repair prompt): model verifies via tool -> receives [E1] + LEGAL_JSON_SPEC
             _fake_stream(tool_calls=[_fake_tool_call("c1", "get_article",
                                                      {"law_name": "民法典", "article_no": "807", "include_related": False})]),
-            # turn 3: grounded final answer
+            # turn 3: grounded structured JSON final answer
             _fake_stream(content=_answer_payload(quote, conclusion="根据《民法典》第807条可以优先受偿。")),
         ]
         gen = DeepSeekQAGenerator(api_key="sk-test")
@@ -412,10 +440,14 @@ class TestAgenticGeneratorWiring(unittest.TestCase):
         ex = LegalToolExecutor(_pipeline())
         ans = gen.generate("问题", tool_executor=ex, db_path=DB_PATH)
         self.assertEqual(len(captured), 3)
+        self.assertEqual(ans.mode, "legal_qa")
         self.assertEqual(ans.verify_retry_count, 1)
         repair_msg = captured[1]["messages"][-1]
         self.assertEqual(repair_msg["role"], "user")
         self.assertIn("未通过法条核验", repair_msg["content"])
+        tool_msg = captured[2]["messages"][-1]
+        self.assertEqual(tool_msg["role"], "tool")
+        self.assertIn("合法的 json 对象", tool_msg["content"])
         rep = verify_answer(ans, ex.pool.to_built_context(), db_path=DB_PATH)
         self.assertTrue(rep.passed, rep.errors)
 
@@ -502,7 +534,7 @@ class TestStreamingEventsAndPartialJson(unittest.TestCase):
         quote = _quote(_ctx(), VID_807)
         captured: list = []
         responses = [
-            _fake_stream(content=_answer_payload(quote, conclusion="初稿引用《民法典》第807条。")),
+            _fake_stream(content="初稿直接凭记忆引用《民法典》第807条。"),
             _fake_stream(tool_calls=[_fake_tool_call("c1", "get_article",
                                                      {"law_name": "民法典", "article_no": "807", "include_related": False})]),
             _fake_stream(content=_answer_payload(quote, conclusion="修正稿引用《民法典》第807条。")),
@@ -530,7 +562,42 @@ class TestStreamingEventsAndPartialJson(unittest.TestCase):
         self.assertEqual(attempt1_deltas, "修正稿引用《民法典》第807条。")
         self.assertEqual(events[-1].type, "finish")
         assert events[-1].answer is not None
+        self.assertEqual(events[-1].answer.mode, "legal_qa")
         self.assertEqual(events[-1].answer.verify_retry_count, 1)
+
+    def test_direct_chat_greeting_streams_content_without_json_or_tools(self) -> None:
+        from src.qa.generator import SYSTEM_PROMPT, DeepSeekQAGenerator
+
+        self.assertNotIn("json", SYSTEM_PROMPT.lower())
+        self.assertNotIn("citations", SYSTEM_PROMPT)
+
+        greeting_reply = "你好！我是中国民商事合同法律问答助手，欢迎咨询合同与担保相关法律问题。"
+        captured: list = []
+        gen = DeepSeekQAGenerator(api_key="sk-test")
+        _install_fake_client(
+            gen,
+            [_fake_stream(reasoning="用户只是打招呼，直接自然回复。", content=greeting_reply, chunk_size=6)],
+            captured,
+        )
+        ex = LegalToolExecutor(_pipeline())
+        events = list(gen.generate_stream("你好", tool_executor=ex, db_path=DB_PATH))
+        types = [e.type for e in events]
+
+        self.assertEqual(len(captured), 1)
+        self.assertIn("reasoning_delta", types)
+        self.assertIn("chat_delta", types)
+        self.assertNotIn("tool_call", types)
+        self.assertNotIn("field_delta", types)
+        self.assertNotIn("partial_answer", types)
+        self.assertEqual(types[-1], "finish")
+
+        chat_text = "".join(e.data["delta"] for e in events if e.type == "chat_delta")
+        finish_ev = events[-1]
+        assert finish_ev.answer is not None and finish_ev.report is not None
+        self.assertEqual(finish_ev.answer.mode, "chat")
+        self.assertEqual(finish_ev.answer.conclusion, greeting_reply)
+        self.assertEqual(chat_text, greeting_reply)
+        self.assertTrue(finish_ev.report.passed, finish_ev.report.errors)
 
 
 class TestOfflineCliAndHistory(unittest.TestCase):
@@ -588,6 +655,22 @@ class TestOfflineCliAndHistory(unittest.TestCase):
         self.assertIn("法律分析", rendered)
         self.assertIn("核心法律依据", rendered)
         self.assertIn("PASS", rendered)
+
+    def test_stream_qa_cli_offline_greeting_renders_chat_without_audit_box(self) -> None:
+        from src.qa import OfflineDemoGenerator
+        from src.qa.generator import DeepSeekQAGenerator
+
+        mod = self._load_cli()
+        gen = DeepSeekQAGenerator(chat_fn=OfflineDemoGenerator())
+        buf = io.StringIO()
+        out = mod.stream_qa_cli(_pipeline(), gen, "你好", db_path=DB_PATH, out_stream=buf)
+        rendered = buf.getvalue()
+        self.assertEqual(out["answer"].mode, "chat")
+        self.assertEqual(out["answer"].tool_calls_trace, [])
+        self.assertTrue(out["report"].passed, out["report"].errors)
+        self.assertIn("💬 助手回复：", rendered)
+        self.assertNotIn("引用与防错位审计报告", rendered)
+        self.assertNotIn("核心法律依据", rendered)
 
 
 if __name__ == "__main__":

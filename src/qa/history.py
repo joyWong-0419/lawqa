@@ -28,7 +28,7 @@ def append_qa_history(
     record = {
         "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
         "query": query,
-        "is_out_of_scope": answer.is_out_of_scope,
+        "mode": answer.mode,
         "passed": report.passed,
         "model_name": answer.model_name,
         "latency_ms": answer.latency_ms,

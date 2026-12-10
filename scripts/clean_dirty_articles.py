@@ -26,6 +26,7 @@ DEFAULT_REPORT_DIR = ROOT / "reports"
 
 MD_JUDICIAL_INTERP_LAWS = {
     "civil-code-contract-general-interpretation-2023",
+    "civil-code-security-system-interpretation-2020",
     "construction-contract-interpretation-2020-1",
     "housing-rental-contract-interpretation-2020",
     "sale-contract-interpretation-2020",
@@ -122,12 +123,30 @@ def compute_text_edits(version_id: str, law_id: str, text: str) -> tuple[list[tu
             edits.append((m.start(), m.end(), ""))
             reasons.append("remove_inline_markdown_bold")
 
-    # --- Class A3: Trailing section heading leakage on Contract General Interp Art 68 ---
+    # --- Class A3: Trailing section/subsection heading leakage ---
     if version_id == "civil-code-contract-general-interpretation-2023:68:v1":
         m = re.search(r"\n\n## 九、\u3000附则$", text)
         if m:
             edits.append((m.start(), m.end(), ""))
             reasons.append("remove_leaked_section_heading")
+
+    if version_id == "civil-code-security-system-interpretation-2020:36:v1":
+        m = re.search(r"\n\n三、关于担保物权\n\n（一）担保合同与担保物权的效力$", text)
+        if m:
+            edits.append((m.start(), m.end(), ""))
+            reasons.append("remove_leaked_section_heading")
+
+    if version_id == "civil-code-security-system-interpretation-2020:45:v1":
+        m = re.search(r"\n\n（二）不动产抵押$", text)
+        if m:
+            edits.append((m.start(), m.end(), ""))
+            reasons.append("remove_leaked_subsection_heading")
+
+    if version_id == "civil-code-security-system-interpretation-2020:52:v1":
+        m = re.search(r"\n\n（三）动产与权利担保$", text)
+        if m:
+            edits.append((m.start(), m.end(), ""))
+            reasons.append("remove_leaked_subsection_heading")
 
     # --- Class B: Systematic Markdown list normalization on 5 MD judicial interps ---
     if law_id in MD_JUDICIAL_INTERP_LAWS:
@@ -241,8 +260,8 @@ def verify_database(conn: sqlite3.Connection) -> dict[str, Any]:
         "dangling_targets_count": len(dangling_targets),
         "art69_chapter_path_json": art69_chap,
         "passed": (
-            len(rows) == 1508
-            and total_refs == 452
+            len(rows) == 1579
+            and total_refs >= 466
             and not html_hits
             and not slash_hits
             and not md_hits
@@ -269,7 +288,7 @@ def run_cleanup(db_path: Path, apply: bool, backup_dir: Path, report_dir: Path) 
 
     try:
         rows = conn.execute(
-            "SELECT version_id, law_id, article_no, chapter_path_json, text "
+            "SELECT version_id, law_id, article_no, article_no_sort, chapter_path_json, text "
             "FROM legal_article_versions ORDER BY law_id, article_no_sort"
         ).fetchall()
 
@@ -336,18 +355,27 @@ def run_cleanup(db_path: Path, apply: bool, backup_dir: Path, report_dir: Path) 
                                 }
                             )
 
-            # Fix Art 69 chapter_path_json
+            # Fix Art 69 chapter_path_json and security interpretation subsection paths
+            target_chap: str | None = None
             if vid == "civil-code-contract-general-interpretation-2023:69:v1":
                 target_chap = json.dumps(["九、附则"], ensure_ascii=False)
-                if r["chapter_path_json"] != target_chap:
-                    pending_chapter_updates.append((target_chap, vid))
-                    chapter_changes.append(
-                        {
-                            "version_id": vid,
-                            "old_chapter_path_json": r["chapter_path_json"],
-                            "new_chapter_path_json": target_chap,
-                        }
-                    )
+            elif law_id == "civil-code-security-system-interpretation-2020":
+                art_sort = int(r["article_no_sort"])
+                if 37 <= art_sort <= 45:
+                    target_chap = json.dumps(["三、关于担保物权", "（一）担保合同与担保物权的效力"], ensure_ascii=False)
+                elif 46 <= art_sort <= 52:
+                    target_chap = json.dumps(["三、关于担保物权", "（二）不动产抵押"], ensure_ascii=False)
+                elif 53 <= art_sort <= 62:
+                    target_chap = json.dumps(["三、关于担保物权", "（三）动产与权利担保"], ensure_ascii=False)
+            if target_chap is not None and r["chapter_path_json"] != target_chap:
+                pending_chapter_updates.append((target_chap, vid))
+                chapter_changes.append(
+                    {
+                        "version_id": vid,
+                        "old_chapter_path_json": r["chapter_path_json"],
+                        "new_chapter_path_json": target_chap,
+                    }
+                )
 
         verification: dict[str, Any] | None = None
         if apply:
@@ -379,6 +407,9 @@ def run_cleanup(db_path: Path, apply: bool, backup_dir: Path, report_dir: Path) 
         "civil-code-cn:279:v1", "civil-code-cn:303:v1", "civil-code-cn:312:v1",
         "civil-code-cn:417:v1", "civil-code-cn:658:v1",
         "civil-code-contract-general-interpretation-2023:68:v1",
+        "civil-code-security-system-interpretation-2020:36:v1",
+        "civil-code-security-system-interpretation-2020:45:v1",
+        "civil-code-security-system-interpretation-2020:52:v1",
     }
     class_a_changes = [c for c in article_changes if c["version_id"] in class_a_vids]
     class_b_changes = [

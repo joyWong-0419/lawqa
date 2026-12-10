@@ -92,6 +92,22 @@ CONTRACT_TYPE_PROFILES: dict[str, dict[str, Any]] = {
         ],
         "preferred_chapters": ["技术合同"],
     },
+    "security": {
+        "label": "担保合同",
+        "aliases": ["security", "guarantee", "担保", "担保合同", "保证", "保证合同", "抵押", "抵押合同", "质押", "质押合同"],
+        "triggers": [
+            "担保", "保证人", "保证合同", "一般保证", "连带责任保证", "保证期间", "保证责任",
+            "反担保", "最高额保证", "最高额抵押", "最高额担保", "抵押权", "抵押人", "抵押财产",
+            "抵押登记", "抵押预告登记", "动产浮动抵押", "质押", "质权", "出质人", "应收账款质押",
+            "仓单质押", "留置权", "差额补足", "流动性支持", "增信措施", "让与担保", "保证金账户",
+            "公司对外担保", "越权担保",
+        ],
+        "preferred_law_ids": [
+            "civil-code-security-system-interpretation-2020",
+            "civil-code-contract-general-interpretation-2023",
+        ],
+        "preferred_chapters": ["保证合同", "担保物权", "一般规定", "抵押权", "质权", "留置权", "非典型担保"],
+    },
     "general": {
         "label": "合同",
         "aliases": ["general", "通用", "通用合同", "一般合同"],
@@ -261,7 +277,10 @@ CLAUSE_ISSUE_RULES: tuple[ClauseIssueRule, ...] = (
             "法定抵销", "抵销", "代位权", "第三人代为履行", "清偿抵充",
         ),
         query_template="债权转让限制效力、债务加入认定、以物抵债协议效力、法定抵销及债权人代位权适用规则",
-        extra_law_ids=("civil-code-contract-general-interpretation-2023",),
+        extra_law_ids=(
+            "civil-code-contract-general-interpretation-2023",
+            "civil-code-security-system-interpretation-2020",
+        ),
         extra_chapters=("合同的保全", "合同的变更和转让", "合同的权利义务终止"),
     ),
     ClauseIssueRule(
@@ -273,8 +292,28 @@ CLAUSE_ISSUE_RULES: tuple[ClauseIssueRule, ...] = (
             "印章", "自己代理", "双方代理", "转委托", "追认",
         ),
         query_template="法定代表人越权代表、工作人员超越职权、公章效力、无权代理及表见代理合同效力认定规则",
-        extra_law_ids=("civil-code-contract-general-interpretation-2023",),
+        extra_law_ids=(
+            "civil-code-contract-general-interpretation-2023",
+            "civil-code-security-system-interpretation-2020",
+        ),
         extra_chapters=("代理", "合同的效力"),
+    ),
+    ClauseIssueRule(
+        clause_type="security_guarantee_collateral",
+        intent_label="担保效力、保证责任与担保物权审查",
+        risk_focus="公司对外担保决议与越权担保、担保独立性无效与过错赔偿比例、一般/连带保证与保证期间、抵押质押登记与流押让与担保、差额补足与债务加入区分",
+        triggers=(
+            "担保合同", "对外担保", "越权担保", "一般保证", "连带责任保证", "保证期间",
+            "保证责任", "最高额担保", "最高额抵押", "最高额保证", "反担保", "抵押登记",
+            "抵押预告登记", "质押", "应收账款质押", "留置权", "差额补足", "流动性支持",
+            "增信措施", "让与担保", "保证金账户", "担保独立性",
+        ),
+        query_template="担保合同效力与无效过错赔偿、公司越权对外担保决议审查、保证方式与保证期间、担保物权及非典型担保适用规则",
+        extra_law_ids=(
+            "civil-code-security-system-interpretation-2020",
+            "civil-code-contract-general-interpretation-2023",
+        ),
+        extra_chapters=("保证合同", "担保物权", "抵押权", "质权"),
     ),
     ClauseIssueRule(
         clause_type="preliminary_contract",
@@ -299,7 +338,7 @@ _LLM_SYSTEM_PROMPT = """你是一名资深的中国民商法与合同审查法�
 
 严格输出 JSON 对象，格式如下：
 {
-  "contract_type": "sale|housing_rental|construction|financial_leasing|technology|general",
+  "contract_type": "sale|housing_rental|construction|financial_leasing|technology|security|general",
   "sub_queries": [
     {
       "query_text": "聚焦法律要件与法条术语的中文检索问句（20~55字）",

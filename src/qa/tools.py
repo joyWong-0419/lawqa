@@ -23,10 +23,10 @@ from src.retrieval.schemas import LAW_METADATA_REGISTRY, ArticleRecord, Retrieve
 from .context_builder import EvidencePool
 
 
-VALID_CONTRACT_TYPES = ("general", "sale", "housing_rental", "construction", "technology", "financial_leasing")
+VALID_CONTRACT_TYPES = ("general", "sale", "housing_rental", "construction", "technology", "financial_leasing", "security")
 
 COVERED_LAWS_TEXT = (
-    "《民法典》、《合同编通则解释》、《买卖合同司法解释》、《城镇房屋租赁合同司法解释》、"
+    "《民法典》、《合同编通则解释》、《民法典担保制度解释》、《买卖合同司法解释》、《城镇房屋租赁合同司法解释》、"
     "《技术合同司法解释》、《建设工程施工合同司法解释（一）》、《建设工程施工合同司法解释（二）》（2026）、"
     "《融资租赁合同司法解释》"
 )
@@ -37,7 +37,7 @@ LEGAL_TOOLS_SCHEMA: list[dict[str, Any]] = [
         "function": {
             "name": "search_laws",
             "description": (
-                "在法规库（《民法典》及7部合同类司法解释）中检索某个法律争点的适用法条。"
+                "在法规库（《民法典》及8部合同与担保类司法解释）中检索某个法律争点的适用法条。"
                 "当你需要寻找适用规则、或对某个争点还没有已查证的法条依据时调用；可多次调用，每次聚焦一个争点。"
             ),
             "parameters": {
@@ -66,7 +66,7 @@ LEGAL_TOOLS_SCHEMA: list[dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "law_name": {"type": "string", "description": "法律或司法解释名称，支持简称，如“民法典”“合同编通则解释”“建工解释二”“买卖合同司法解释”"},
+                    "law_name": {"type": "string", "description": "法律或司法解释名称，支持简称，如“民法典”“合同编通则解释”“担保制度解释”“建工解释二”“买卖合同司法解释”"},
                     "article_no": {"type": "string", "description": "条号，支持阿拉伯或中文数字，如“584”“第五百八十四条”，多个用顿号分隔如“584、585”"},
                     "include_related": {"type": "boolean", "description": "是否一并调取紧邻前条与核心配套司法解释，默认 true"},
                 },

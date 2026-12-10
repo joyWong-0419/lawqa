@@ -63,6 +63,13 @@ LAW_METADATA_REGISTRY: dict[str, dict[str, Any]] = {
         "contract_domain": "financial_leasing",
         "supersedes_note": "2020年修正，2021-01-01起施行；优先适用于融资租赁合同纠纷",
     },
+    "civil-code-security-system-interpretation-2020": {
+        "hierarchy": "special_judicial_interp",
+        "hierarchy_label": "司法解释（民法典担保制度）",
+        "hierarchy_rank": 3,
+        "contract_domain": "security",
+        "supersedes_note": "自2021-01-01起施行，系民法典保证、抵押、质押、留置及非典型担保配套系统性司法解释",
+    },
 }
 
 

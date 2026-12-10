@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from src.retrieval.router import LAW_ALIAS_PATTERNS, cn_to_int
+from src.retrieval.schemas import LAW_METADATA_REGISTRY
 
 from .context_builder import CONSTRUCTION_NEW_LAW_ID, BuiltContext, EvidenceCard
 from .generator import GeneratedAnswer
@@ -221,7 +222,7 @@ def _check_prose(
                 raw = f"《{c['law_name'].strip('《》')}》第{c['article_no']}条" if c["law_id"] is None else f"{c['law_name']}第{c['article_no']}条"
                 if c["law_id"] is None:
                     checks.append(InlineCitationCheck(fname, raw, "OUT_OF_SCOPE_LAW",
-                                                      f"越界引用库外法规：{raw}（不属于当前法规库的8部法规）"))
+                                                      f"越界引用库外法规：{raw}（不属于当前法规库的{len(LAW_METADATA_REGISTRY)}部法规）"))
                     continue
                 card = card_by_key.get((c["law_id"], c["article_no"]))
                 if card is not None:
@@ -260,7 +261,7 @@ def verify_answer(
     for c in inline_checks:
         if c.status != "PASS":
             errors.append(f"[{c.status}] {c.message}")
-    if require_citations and not answer.is_out_of_scope and not answer.citations:
+    if require_citations and answer.mode == "legal_qa" and not answer.citations:
         errors.append("[NO_CITATIONS] 正常作答但未给出任何法条依据")
     return VerificationReport(
         passed=not errors,

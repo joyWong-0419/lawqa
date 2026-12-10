@@ -65,7 +65,7 @@ class StubChatProvider(LLMChatProvider):
 class TestLegalMetadataAndIndexEnrichment(unittest.TestCase):
     def test_load_articles_metadata_and_topics(self) -> None:
         records = load_articles_from_sqlite(DB_PATH)
-        self.assertEqual(len(records), 1508)
+        self.assertEqual(len(records), 1579)
         self.assertTrue(all(len(r.chapter_path) > 0 for r in records))
 
         by_vid = {r.version_id: r for r in records}
@@ -80,6 +80,19 @@ class TestLegalMetadataAndIndexEnrichment(unittest.TestCase):
         general_65 = by_vid["civil-code-contract-general-interpretation-2023:65:v1"]
         self.assertIn("违约金过高判断规则", general_65.topics)
         self.assertIn("主题:违约金过高判断规则", general_65.indexable_text)
+
+        sec_17 = by_vid["civil-code-security-system-interpretation-2020:17:v1"]
+        self.assertEqual(sec_17.hierarchy, "special_judicial_interp")
+        self.assertEqual(sec_17.hierarchy_rank, 3)
+        self.assertEqual(sec_17.contract_domain, "security")
+        self.assertEqual(sec_17.short_title, "民法典担保制度解释")
+        self.assertNotIn("三、关于担保物权", by_vid["civil-code-security-system-interpretation-2020:36:v1"].text)
+        self.assertNotIn("（二）不动产抵押", by_vid["civil-code-security-system-interpretation-2020:45:v1"].text)
+        self.assertNotIn("（三）动产与权利担保", by_vid["civil-code-security-system-interpretation-2020:52:v1"].text)
+        self.assertEqual(
+            by_vid["civil-code-security-system-interpretation-2020:46:v1"].chapter_path,
+            ["三、关于担保物权", "（二）不动产抵押"],
+        )
 
 
 class TestQueryAdapter(unittest.TestCase):
@@ -165,6 +178,12 @@ class TestStage0Router(unittest.TestCase):
         r2 = router.route("建工解释二第17条和买卖解释第20条规定了什么？")
         self.assertIn("construction-contract-interpretation-2026-2:17:v1", r2.anchor_ids)
         self.assertIn("sale-contract-interpretation-2020:20:v1", r2.anchor_ids)
+
+        r3 = router.route("最高人民法院关于适用《中华人民共和国民法典》有关担保制度的解释第17条和担保制度解释第七条怎么适用？")
+        self.assertIn("civil-code-security-system-interpretation-2020:17:v1", r3.anchor_ids)
+        self.assertIn("civil-code-security-system-interpretation-2020:7:v1", r3.anchor_ids)
+        self.assertNotIn("civil-code-cn:17:v1", r3.anchor_ids)
+        self.assertNotIn("civil-code-cn:7:v1", r3.anchor_ids)
 
         # Contract's own "本合同第一条" must NOT trigger civil-code-cn:1:v1
         cits = parse_article_citations("本合同第一条约定甲方向乙方采购设备。")

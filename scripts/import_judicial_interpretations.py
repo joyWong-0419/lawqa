@@ -37,7 +37,10 @@ LAW_CONTEXT = re.compile(
 )
 SECTION = re.compile(
     r"^[ \t]*(?:#{1,6}[ \t]*)?(?:第[一二三四五六七八九十百千万〇零两]+[章节编]|"
-    r"[一二三四五六七八九十]+、)[ \t]*\S.*$"
+    r"[一二三四五六七八九十]+、)[ \t\u3000]*\S.*$"
+)
+SUBSECTION = re.compile(
+    r"^[ \t]*(?:[-*+][ \t]*)?[（(][一二三四五六七八九十]+[）)][ \t]*[^。；：！？\n]{1,30}$"
 )
 
 
@@ -119,20 +122,30 @@ def parse_articles(body: str) -> tuple[Article, ...]:
             starts.append((index, match))
             section_before[index] = tuple(section_stack)
             continue
-        section = SECTION.match(line.rstrip("\r\n"))
+        stripped_line = line.rstrip("\r\n")
+        section = SECTION.match(stripped_line)
         if section:
             title = section.group(0).strip().lstrip("#").strip()
+            title = re.sub(r"、[ \t\u3000]+", "、", title)
             section_stack = [title]
+            continue
+        subsection = SUBSECTION.match(stripped_line)
+        if subsection:
+            sub_title = re.sub(r"^[ \t]*[-*+][ \t]*", "", stripped_line.strip())
+            section_stack = [section_stack[0], sub_title] if section_stack else [sub_title]
 
     articles: list[Article] = []
     for i, (line_index, match) in enumerate(starts):
         end_index = starts[i + 1][0] if i + 1 < len(starts) else len(lines)
         segment = "".join(lines[line_index:end_index]).rstrip()
-        # Chapter labels between neighboring articles belong to neither article.
+        # Chapter/subsection labels between neighboring articles belong to neither article.
         segment_lines = segment.splitlines(keepends=True)
         while len(segment_lines) > 1 and not segment_lines[-1].strip():
             segment_lines.pop()
-        while len(segment_lines) > 1 and SECTION.match(segment_lines[-1].rstrip("\r\n")):
+        while len(segment_lines) > 1 and (
+            SECTION.match(segment_lines[-1].rstrip("\r\n"))
+            or SUBSECTION.match(segment_lines[-1].rstrip("\r\n"))
+        ):
             segment_lines.pop()
             while len(segment_lines) > 1 and not segment_lines[-1].strip():
                 segment_lines.pop()

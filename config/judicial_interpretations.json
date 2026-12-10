@@ -1,5 +1,5 @@
 {
-  "description": "本批次：合同编通则解释及现有源文件中的有名合同类型司法解释。担保制度与预付式消费解释暂不纳入本批次。",
+  "description": "本批次：合同编通则解释、民法典担保制度解释及6部有名合同类型司法解释（共8部）。预付式消费解释暂不纳入本批次。",
   "sources": [
     {
       "source_file": "data/legal_sources/interpretations/合同编解释.md",
@@ -62,6 +62,15 @@
       "short_title": "融资租赁合同司法解释",
       "enacting_body": "最高人民法院",
       "enacted_on": null,
+      "base_effective_from": "2021-01-01"
+    },
+    {
+      "source_file": "data/legal_sources/interpretations/关于适用《中华人民共和国民法典》有关担保制度的解释（2020）.md",
+      "law_id": "civil-code-security-system-interpretation-2020",
+      "title": "最高人民法院关于适用《中华人民共和国民法典》有关担保制度的解释",
+      "short_title": "民法典担保制度解释",
+      "enacting_body": "最高人民法院",
+      "enacted_on": "2020-12-31",
       "base_effective_from": "2021-01-01"
     }
   ]

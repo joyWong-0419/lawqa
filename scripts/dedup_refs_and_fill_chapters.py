@@ -187,7 +187,7 @@ def verify_database(conn: sqlite3.Connection) -> dict[str, Any]:
             invalid_chapter_json += 1
 
     passed = (
-        total_articles == 1508
+        total_articles == 1579
         and empty_chapters == 0
         and dup_edges == 0
         and unique_index_exists

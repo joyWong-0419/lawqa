@@ -180,6 +180,18 @@ def stream_qa_cli(
                     conflict_warned = True
                     wl("  ⚠ 已触发新旧建工解释冲突警示：以2026《建工解释（二）》为准")
 
+        elif ev.type == "chat_delta":
+            close_thinking()
+            delta = ev.data.get("delta") or ""
+            if not delta:
+                continue
+            if not answer_header_shown:
+                wl("-" * 88)
+                wl("💬 助手回复：")
+                answer_header_shown = True
+            w(delta)
+            has_streamed_text = True
+
         elif ev.type == "field_delta":
             close_thinking()
             fname = ev.data["field"]
@@ -191,13 +203,7 @@ def stream_qa_cli(
                 wl("-" * 88)
                 wl("【2. DeepSeek 结构化法律回答】")
                 answer_header_shown = True
-            if fname == "out_of_scope_reason":
-                if active_field != "out_of_scope_reason":
-                    wl("\n● 拒答原因：")
-                    active_field = "out_of_scope_reason"
-                w(delta)
-                has_streamed_text = True
-            elif fname == "conclusion":
+            if fname == "conclusion":
                 if active_field != "conclusion":
                     wl("\n● 结论摘要：" if active_field is None else "\n\n● 结论摘要：")
                     active_field = "conclusion"
@@ -247,30 +253,32 @@ def stream_qa_cli(
 
             if not answer_header_shown:
                 wl("-" * 88)
-                wl("【2. DeepSeek 结构化法律回答】")
+                if answer.mode == "chat":
+                    wl("💬 助手回复：")
+                    wl(answer.conclusion)
+                else:
+                    wl("【2. DeepSeek 结构化法律回答】")
+                    if answer.conclusion:
+                        wl(f"\n● 结论摘要：\n{answer.conclusion}")
+                    if answer.analysis:
+                        wl(f"\n● 法律分析：\n{answer.analysis}")
+                    if answer.risk_tips:
+                        wl("\n● 实务风险与边界提示：")
+                        for t in answer.risk_tips:
+                            wl(f"  - {t}")
                 answer_header_shown = True
-                if answer.is_out_of_scope and answer.out_of_scope_reason:
-                    wl(f"\n● 拒答原因：\n{answer.out_of_scope_reason}")
-                if answer.conclusion:
-                    wl(f"\n● 结论摘要：\n{answer.conclusion}")
-                if answer.analysis:
-                    wl(f"\n● 法律分析：\n{answer.analysis}")
-                if answer.risk_tips:
-                    wl("\n● 实务风险与边界提示：")
-                    for t in answer.risk_tips:
-                        wl(f"  - {t}")
 
-            if answer.citations:
+            if answer.mode == "legal_qa" and answer.citations:
                 wl("\n● 核心法律依据：")
                 for c in answer.citations:
                     wl(f"  [{c.evidence_id}] {c.citation}\n      规定：\"{c.verbatim_quote}\"")
 
-            status = "超出法规库边界拒答" if answer.is_out_of_scope else "正常作答"
+            mode_label = "直接对话" if answer.mode == "chat" else "法律查证问答"
             tok_str = f"{answer.prompt_tokens}/{answer.completion_tokens}"
             if answer.reasoning_tokens is not None:
                 tok_str += f" (含思考 {answer.reasoning_tokens})"
             wl(
-                f"\n[状态：{status} | 模型：{answer.model_name} | 耗时：{answer.latency_ms}ms | "
+                f"\n[模式：{mode_label} | 模型：{answer.model_name} | 耗时：{answer.latency_ms}ms | "
                 f"tokens(prompt/completion)：{tok_str}]"
             )
 
@@ -279,16 +287,17 @@ def stream_qa_cli(
                 wl("【完整多轮对话（messages）】")
                 _print_messages(list(generator.last_messages), out_stream=stream)
 
-            wl("-" * 88)
-            wl("【3. 引用与防错位审计报告（Python Verifier）】")
-            wl("[PASS 零幻觉/零错位核验通过]" if report.passed else "[FAIL 检出引用异常]")
-            for c in report.citation_checks:
-                wl(f"  依据 [{c.evidence_id}] {c.citation}: [{c.status}] {c.message}")
-            inline_non_pass = [c for c in report.inline_checks if c.status != "PASS"]
-            inline_pass = len(report.inline_checks) - len(inline_non_pass)
-            wl(f"  正文内联引用：通过 {inline_pass} 处，异常 {len(inline_non_pass)} 处")
-            for c in inline_non_pass:
-                wl(f"    [{c.status}] {c.message}")
+            if answer.mode == "legal_qa" or not report.passed:
+                wl("-" * 88)
+                wl("【3. 引用与防错位审计报告（Python Verifier）】")
+                wl("[PASS 零幻觉/零错位核验通过]" if report.passed else "[FAIL 检出引用异常]")
+                for c in report.citation_checks:
+                    wl(f"  依据 [{c.evidence_id}] {c.citation}: [{c.status}] {c.message}")
+                inline_non_pass = [c for c in report.inline_checks if c.status != "PASS"]
+                inline_pass = len(report.inline_checks) - len(inline_non_pass)
+                wl(f"  正文内联引用：通过 {inline_pass} 处，异常 {len(inline_non_pass)} 处")
+                for c in inline_non_pass:
+                    wl(f"    [{c.status}] {c.message}")
 
             if history_path is not None:
                 saved = append_qa_history(
@@ -349,35 +358,39 @@ def print_run(
         print("【思考过程 (reasoning_content)】")
         print(answer.reasoning_content.strip())
     print("-" * 88)
-    status = "超出法规库边界拒答" if answer.is_out_of_scope else "正常作答"
+    mode_label = "直接对话" if answer.mode == "chat" else "法律查证问答"
     tok_str = f"{answer.prompt_tokens}/{answer.completion_tokens}"
     if answer.reasoning_tokens is not None:
         tok_str += f" (含思考 {answer.reasoning_tokens})"
-    print(f"【3. DeepSeek 结构化法律回答】 状态：{status} | 模型：{answer.model_name} | "
-          f"耗时：{answer.latency_ms}ms | tokens(prompt/completion)：{tok_str}")
-    if answer.is_out_of_scope and answer.out_of_scope_reason:
-        print(f"拒答原因：{answer.out_of_scope_reason}")
-    print(f"\n● 结论摘要：\n{answer.conclusion}")
-    if answer.analysis:
-        print(f"\n● 法律分析：\n{answer.analysis}")
-    if answer.citations:
-        print("\n● 核心法律依据：")
-        for c in answer.citations:
-            print(f"  [{c.evidence_id}] {c.citation}\n      规定：\"{c.verbatim_quote}\"")
-    if answer.risk_tips:
-        print("\n● 实务风险与边界提示：")
-        for t in answer.risk_tips:
-            print(f"  - {t}")
-    print("-" * 88)
-    print("【4. 引用与防错位审计报告（Python Verifier）】")
-    print("[PASS 零幻觉/零错位核验通过]" if report.passed else "[FAIL 检出引用异常]")
-    for c in report.citation_checks:
-        print(f"  依据 [{c.evidence_id}] {c.citation}: [{c.status}] {c.message}")
-    inline_non_pass = [c for c in report.inline_checks if c.status != "PASS"]
-    inline_pass = len(report.inline_checks) - len(inline_non_pass)
-    print(f"  正文内联引用：通过 {inline_pass} 处，异常 {len(inline_non_pass)} 处")
-    for c in inline_non_pass:
-        print(f"    [{c.status}] {c.message}")
+    if answer.mode == "chat":
+        print(f"【3. 助手直接回复】 模式：{mode_label} | 模型：{answer.model_name} | "
+              f"耗时：{answer.latency_ms}ms | tokens(prompt/completion)：{tok_str}")
+        print(f"\n{answer.conclusion}")
+    else:
+        print(f"【3. DeepSeek 结构化法律回答】 模式：{mode_label} | 模型：{answer.model_name} | "
+              f"耗时：{answer.latency_ms}ms | tokens(prompt/completion)：{tok_str}")
+        print(f"\n● 结论摘要：\n{answer.conclusion}")
+        if answer.analysis:
+            print(f"\n● 法律分析：\n{answer.analysis}")
+        if answer.citations:
+            print("\n● 核心法律依据：")
+            for c in answer.citations:
+                print(f"  [{c.evidence_id}] {c.citation}\n      规定：\"{c.verbatim_quote}\"")
+        if answer.risk_tips:
+            print("\n● 实务风险与边界提示：")
+            for t in answer.risk_tips:
+                print(f"  - {t}")
+    if answer.mode == "legal_qa" or not report.passed:
+        print("-" * 88)
+        print("【4. 引用与防错位审计报告（Python Verifier）】")
+        print("[PASS 零幻觉/零错位核验通过]" if report.passed else "[FAIL 检出引用异常]")
+        for c in report.citation_checks:
+            print(f"  依据 [{c.evidence_id}] {c.citation}: [{c.status}] {c.message}")
+        inline_non_pass = [c for c in report.inline_checks if c.status != "PASS"]
+        inline_pass = len(report.inline_checks) - len(inline_non_pass)
+        print(f"  正文内联引用：通过 {inline_pass} 处，异常 {len(inline_non_pass)} 处")
+        for c in inline_non_pass:
+            print(f"    [{c.status}] {c.message}")
     if history_path is not None:
         print(f"💾 本次问答已保存至: {history_path}")
     print("=" * 88)
@@ -390,20 +403,25 @@ def print_recent(history_path: Path, limit: int) -> None:
         return
     for rec in records:
         ans = rec.get("answer", {})
+        rec_mode = rec.get("mode") or ("chat" if rec.get("is_out_of_scope") else "legal_qa")
+        mode_text = "直接对话" if rec_mode == "chat" else "法律查证问答"
         print("=" * 88)
         print(f"[{rec.get('timestamp')}] 问题：{rec.get('query')}")
-        print(f"状态：{'拒答' if rec.get('is_out_of_scope') else '作答'} | 核验：{'PASS' if rec.get('passed') else 'FAIL'} | "
+        print(f"模式：{mode_text} | 核验：{'PASS' if rec.get('passed') else 'FAIL'} | "
               f"模型：{rec.get('model_name')} | 耗时：{rec.get('latency_ms')}ms | 工具调用 {len(rec.get('tool_calls_trace', []))} 次 | "
               f"自修 {rec.get('verify_retry_count', 0)} 次")
-        print(f"\n● 结论摘要：\n{ans.get('conclusion', '')}")
-        if ans.get("analysis"):
-            print(f"\n● 法律分析：\n{ans['analysis']}")
-        if ans.get("citations"):
-            print("\n● 核心法律依据：")
-            for c in ans["citations"]:
-                print(f"  [{c.get('evidence_id')}] {c.get('citation')}\n      规定：\"{c.get('verbatim_quote', '')}\"")
-        for t in ans.get("risk_tips", []):
-            print(f"  - {t}")
+        if rec_mode == "chat":
+            print(f"\n{ans.get('conclusion', '')}")
+        else:
+            print(f"\n● 结论摘要：\n{ans.get('conclusion', '')}")
+            if ans.get("analysis"):
+                print(f"\n● 法律分析：\n{ans['analysis']}")
+            if ans.get("citations"):
+                print("\n● 核心法律依据：")
+                for c in ans["citations"]:
+                    print(f"  [{c.get('evidence_id')}] {c.get('citation')}\n      规定：\"{c.get('verbatim_quote', '')}\"")
+            for t in ans.get("risk_tips", []):
+                print(f"  - {t}")
     print("=" * 88)
 
 
